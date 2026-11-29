@@ -57,7 +57,7 @@
                       }
                       @for (entry of customizationEntries(line.productId, line.customization); track entry.key) {
                         <p class="text-sm text-gray-400 break-words">
-                          {{ 'shop.cart.custom' | transloco: { value: entry.value } }}
+                          {{ 'shop.cart.custom' | transloco: { label: entry.label, value: entry.value } }}
                           @if (entry.priceCents) { <span class="text-gray-500">(+{{ entry.priceCents | price: lang() }})</span> }
                         </p>
                       }

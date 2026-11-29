@@ -57,15 +57,31 @@
             <p class="mt-6 whitespace-pre-line leading-relaxed text-gray-300">{{ p.description }}</p>
           }
 
-          <!-- Delivery methods of this item -->
-          <ul class="mt-6 space-y-1.5 text-sm text-gray-300">
+          <!-- Delivery methods of this item: one or the other, chosen in the cart -->
+          @let both = p.delivery.pickup && p.delivery.shipping;
+          <div class="mt-6 rounded-[10px] border border-white/8 bg-white/2.5 px-4 py-3 text-sm">
+            <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+              {{ 'shop.product.deliveryTitle' | transloco }}
+              @if (both) { <span class="font-normal normal-case tracking-normal"> - {{ 'shop.product.deliveryChoice' | transloco }}</span> }
+            </p>
             @if (p.delivery.pickup) {
-              <li><i class="pi pi-map-marker mr-2 text-thgGreen"></i>{{ 'shop.product.pickup' | transloco }}</li>
+              <div class="flex items-center justify-between gap-3 text-gray-200">
+                <span><i class="pi pi-map-marker mr-2 text-thgGreen"></i>{{ 'shop.product.pickup' | transloco }}</span>
+                <span class="shrink-0 font-semibold text-white">{{ 'shop.product.free' | transloco }}</span>
+              </div>
+            }
+            @if (both) {
+              <div class="my-2 flex items-center gap-3 text-xs uppercase tracking-wide text-gray-500" aria-hidden="true">
+                <span class="h-px flex-1 bg-white/10"></span>{{ 'shop.product.or' | transloco }}<span class="h-px flex-1 bg-white/10"></span>
+              </div>
             }
             @if (p.delivery.shipping) {
-              <li><i class="pi pi-truck mr-2 text-thgGreen"></i>{{ 'shop.product.shipping' | transloco: { price: (p.delivery.shippingCents | price: lang()) } }}</li>
+              <div class="flex items-center justify-between gap-3 text-gray-200">
+                <span><i class="pi pi-truck mr-2 text-thgGreen"></i>{{ 'shop.product.shipping' | transloco }}</span>
+                <span class="shrink-0 font-semibold text-white">{{ p.delivery.shippingCents | price: lang() }}</span>
+              </div>
             }
-          </ul>
+          </div>
 
           @if (!p.available) {
             <p class="mt-8 rounded-[10px] border border-white/8 bg-white/2.5 px-4 py-3 text-gray-300">

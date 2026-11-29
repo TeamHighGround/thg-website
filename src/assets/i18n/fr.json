@@ -219,9 +219,13 @@
       "add": "Ajouter au panier",
       "added": "Ajouté au panier !",
       "viewCart": "Voir le panier",
-      "pickup": "Retrait en main propre, gratuit",
-      "shipping": "Livraison : {{price}}",
-      "withCustomization": "personnalisation comprise"
+      "pickup": "Retrait en main propre",
+      "shipping": "Livraison",
+      "withCustomization": "personnalisation comprise",
+      "free": "Gratuit",
+      "deliveryTitle": "Mode de remise",
+      "deliveryChoice": "au choix dans le panier",
+      "or": "ou"
     },
     "cart": {
       "title": "Panier",
@@ -231,7 +235,7 @@
       "paymentCancelled": "Le paiement a été interrompu. Votre panier est conservé : vous pouvez le modifier ou réessayer.",
       "removed": "Ces articles ne sont plus disponibles et ont été retirés de votre panier :",
       "size": "Taille : {{size}}",
-      "custom": "Personnalisation : « {{value}} »",
+      "custom": "{{label}} : « {{value}} »",
       "decrease": "Retirer un exemplaire",
       "increase": "Ajouter un exemplaire",
       "remove": "Retirer",

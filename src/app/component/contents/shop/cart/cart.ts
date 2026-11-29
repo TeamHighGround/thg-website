@@ -300,11 +300,16 @@ export class ShopCartPage {
   customizationEntries(
     productId: string,
     customization: Record<string, string>
-  ): { key: string; value: string; priceCents: number }[] {
+  ): { key: string; label: string; value: string; priceCents: number }[] {
     const fields = this.products().find((p) => p.id === productId)?.fields ?? [];
     return Object.entries(customization)
       .filter(([, value]) => value.trim())
-      .map(([key, value]) => ({ key, value, priceCents: fields.find((f) => f.key === key)?.priceCents ?? 0 }));
+      .map(([key, value]) => {
+        const field = fields.find((f) => f.key === key);
+        // Catalog not loaded yet: a generic word until the field label is known.
+        const label = field?.label ?? (this.lang() === 'en' ? 'Customization' : 'Personnalisation');
+        return { key, label, value, priceCents: field?.priceCents ?? 0 };
+      });
   }
 
   async pay(): Promise<void> {
