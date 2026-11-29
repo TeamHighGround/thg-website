@@ -155,9 +155,9 @@ export interface SiteSocialLinks {
 }
 
 /** Boutique HelloAsso. `url` ne vaut une adresse que boutique ouverte. */
+/** Boutique ouverte (réglée dans le panel et liaison HelloAsso configurée). */
 export interface SiteShop {
   enabled: boolean;
-  url: string | null;
 }
 
 /** `GET /api/settings` */
@@ -209,4 +209,129 @@ export interface ApiErrorBody {
     message: string;
     details?: { field: string; message: string }[];
   };
+}
+
+// ── Boutique ──────────────────────────────────────────────────────────────────
+
+/** Taille ou déclinaison d'un produit. Le stock exact n'est jamais exposé. */
+export interface ShopVariant {
+  id: string;
+  label: string;
+  available: boolean;
+}
+
+/** Texte de personnalisation saisi par l'acheteur (flocage…). */
+export interface ShopField {
+  key: string;
+  label: string;
+  required: boolean;
+  maxLength: number;
+}
+
+/** Produit de la boutique ; montants en centimes TTC. */
+export interface ShopProduct {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  priceCents: number;
+  images: Media[];
+  variants: ShopVariant[];
+  fields: ShopField[];
+  /** Modes de remise propres à l'article ; au moins un est proposé. */
+  delivery: ShopProductDelivery;
+  available: boolean;
+}
+
+export interface ShopProductDelivery {
+  pickup: boolean;
+  shipping: boolean;
+  /** Prix de la livraison de cet article, compté une fois par commande ; 0 sans livraison. */
+  shippingCents: number;
+}
+
+/** `GET /api/shop` */
+export interface ShopResponse {
+  open: boolean;
+  /** Modalités du retrait en main propre, communes à tous les articles. */
+  pickupDetails: string | null;
+  products: ShopProduct[];
+}
+
+export type ShopDeliveryMethod = 'pickup' | 'shipping';
+
+export interface ShopAddress {
+  line1: string;
+  line2: string | null;
+  zipCode: string;
+  city: string;
+  country: string;
+}
+
+/** Corps de `POST /api/shop/checkout`. */
+export interface ShopCheckoutRequest {
+  lang: string;
+  lines: {
+    productId: string;
+    variantId: string | null;
+    quantity: number;
+    customization: Record<string, string>;
+    delivery: ShopDeliveryMethod;
+  }[];
+  customer: { firstName: string; lastName: string; email: string; phone: string | null };
+  /** Obligatoire dès qu'une ligne est livrée. */
+  address: ShopAddress | null;
+  note: string | null;
+}
+
+export interface ShopCheckoutResponse {
+  orderId: string;
+  reference: string;
+  token: string;
+  redirectUrl: string;
+}
+
+export type ShopOrderStatus = 'pending' | 'paid' | 'fulfilled' | 'cancelled' | 'refunded';
+
+/** `GET /api/shop/orders/:id?token=…` */
+export interface ShopOrder {
+  id: string;
+  reference: string;
+  status: ShopOrderStatus;
+  createdAt: string;
+  paidAt: string | null;
+  /** Adresse de livraison, `null` si aucun article n'est livré. */
+  address: ShopAddress | null;
+  lines: {
+    name: string;
+    variant: string | null;
+    quantity: number;
+    delivery: ShopDeliveryMethod;
+    unitPriceCents: number;
+    customization: { label: string; value: string }[];
+  }[];
+  itemsCents: number;
+  shippingCents: number;
+  totalCents: number;
+}
+
+// ── Comptes clients de la boutique ───────────────────────────────────────────
+
+/** `GET /api/account` — compte client (distinct des comptes du panel). */
+export interface Customer {
+  id: string;
+  email: string;
+  firstName: string | null;
+  lastName: string | null;
+  phone: string | null;
+  address: ShopAddress | null;
+  createdAt: string;
+}
+
+/** Corps de `PATCH /api/account`. */
+export interface CustomerUpdate {
+  firstName?: string | null;
+  lastName?: string | null;
+  phone?: string | null;
+  address?: ShopAddress | null;
 }

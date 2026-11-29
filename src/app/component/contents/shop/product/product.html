@@ -1,0 +1,148 @@
+<section class="min-h-screen pt-12 pb-12 sm:pb-16 md:pb-20 lg:pb-28">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <a [routerLink]="link()" class="mb-8 inline-flex items-center gap-2 text-sm text-gray-400 transition-colors hover:text-thgGreen">
+      <i class="pi pi-arrow-left text-xs"></i> {{ 'shop.product.back' | transloco }}
+    </a>
+
+    @if (state().status === 'loading') {
+      <p class="text-center text-gray-400 py-16">{{ 'shop.loading' | transloco }}</p>
+    } @else if (!product()) {
+      <div class="max-w-2xl mx-auto bg-white/2.5 border border-white/8 rounded-[10px] px-6 py-16 text-center">
+        <i class="pi pi-search text-4xl text-thgGreen-300 mb-5 block"></i>
+        <h1 class="text-2xl font-bold text-white mb-3">{{ 'shop.product.notFound' | transloco }}</h1>
+        <a [routerLink]="link()" class="text-thgGreen hover:underline">{{ 'shop.product.back' | transloco }}</a>
+      </div>
+    } @else {
+      @let p = product()!;
+      <div class="grid gap-8 lg:gap-12 md:grid-cols-2 items-start">
+
+        <!-- Gallery -->
+        <div>
+          <div class="aspect-square overflow-hidden rounded-[10px] border border-white/8 bg-white/3">
+            @if (image(); as img) {
+              <img [src]="img.url" [alt]="img.alt || p.name" [attr.width]="img.width" [attr.height]="img.height"
+                class="h-full w-full object-cover" />
+            } @else {
+              <div class="grid h-full w-full place-items-center">
+                <i class="pi pi-image text-5xl text-white/15"></i>
+              </div>
+            }
+          </div>
+          @if (p.images.length > 1) {
+            <div class="mt-3 grid grid-cols-5 gap-2">
+              @for (thumb of p.images; track thumb.id; let i = $index) {
+                <button type="button" (click)="imageIndex.set(i)"
+                  class="aspect-square overflow-hidden rounded-md border transition-colors"
+                  [ngClass]="imageIndex() === i ? 'border-thgGreen' : 'border-white/10'"
+                  [attr.aria-label]="('shop.product.showImage' | transloco) + ' ' + (i + 1)">
+                  <img [src]="thumb.url" alt="" class="h-full w-full object-cover" loading="lazy" />
+                </button>
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Purchase -->
+        <div>
+          <h1 class="font-bold text-white text-3xl md:text-4xl leading-tight">{{ p.name }}</h1>
+          <p class="mt-3 text-2xl font-bold text-thgGreen">{{ p.priceCents | price: lang() }}</p>
+
+          @if (p.description) {
+            <p class="mt-6 whitespace-pre-line leading-relaxed text-gray-300">{{ p.description }}</p>
+          }
+
+          <!-- Delivery methods of this item -->
+          <ul class="mt-6 space-y-1.5 text-sm text-gray-300">
+            @if (p.delivery.pickup) {
+              <li><i class="pi pi-map-marker mr-2 text-thgGreen"></i>{{ 'shop.product.pickup' | transloco }}</li>
+            }
+            @if (p.delivery.shipping) {
+              <li><i class="pi pi-truck mr-2 text-thgGreen"></i>{{ 'shop.product.shipping' | transloco: { price: (p.delivery.shippingCents | price: lang()) } }}</li>
+            }
+          </ul>
+
+          @if (!p.available) {
+            <p class="mt-8 rounded-[10px] border border-white/8 bg-white/2.5 px-4 py-3 text-gray-300">
+              <i class="pi pi-ban mr-2 text-gray-400"></i>{{ 'shop.product.soldOut' | transloco }}
+            </p>
+          } @else {
+            <div class="mt-8 space-y-6">
+
+              <!-- Size -->
+              @if (p.variants.length) {
+                <fieldset>
+                  <legend class="mb-2 text-sm font-semibold text-white">{{ 'shop.product.size' | transloco }}</legend>
+                  <div class="flex flex-wrap gap-2">
+                    @for (variant of p.variants; track variant.id) {
+                      <button type="button" [disabled]="!variant.available"
+                        (click)="variantId.set(variant.id); added.set(false)"
+                        [attr.aria-pressed]="variantId() === variant.id"
+                        class="min-w-12 rounded-md border px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-35 disabled:line-through"
+                        [ngClass]="variantId() === variant.id
+                          ? 'border-thgGreen bg-thgGreen text-thgDark'
+                          : 'border-white/15 text-white hover:border-thgGreen/50'">
+                        {{ variant.label }}
+                      </button>
+                    }
+                  </div>
+                  @if (submitted() && missingVariant()) {
+                    <p class="mt-2 text-sm text-red-300">{{ 'shop.product.chooseSize' | transloco }}</p>
+                  }
+                </fieldset>
+              }
+
+              <!-- Customization -->
+              @for (field of p.fields; track field.key) {
+                <div>
+                  <label [for]="'field-' + field.key" class="mb-2 block text-sm font-semibold text-white">
+                    {{ field.label }}
+                    @if (field.required) { <span class="text-thgGreen">*</span> }
+                    @else { <span class="font-normal text-gray-400">({{ 'shop.optional' | transloco }})</span> }
+                  </label>
+                  <input [id]="'field-' + field.key" type="text" [maxLength]="field.maxLength"
+                    [ngModel]="customization()[field.key] ?? ''" (ngModelChange)="setField(field.key, $event)"
+                    class="w-full rounded-md border border-white/15 bg-white/5 px-3 py-2.5 text-white placeholder-gray-500 outline-none focus:border-thgGreen" />
+                  <p class="mt-1 text-xs text-gray-500">
+                    {{ 'shop.product.maxLength' | transloco: { count: field.maxLength } }}
+                  </p>
+                  @if (submitted() && field.required && !(customization()[field.key] ?? '').trim()) {
+                    <p class="mt-1 text-sm text-red-300">{{ 'shop.product.required' | transloco }}</p>
+                  }
+                </div>
+              }
+
+              <!-- Quantity + add -->
+              <div class="flex flex-wrap items-center gap-4">
+                <div class="inline-flex items-center rounded-md border border-white/15">
+                  <button type="button" (click)="changeQuantity(-1)" [disabled]="quantity() <= 1"
+                    class="px-3 py-2.5 text-white disabled:opacity-30" [attr.aria-label]="'shop.cart.decrease' | transloco">
+                    <i class="pi pi-minus text-xs"></i>
+                  </button>
+                  <span class="w-10 text-center font-semibold text-white" aria-live="polite">{{ quantity() }}</span>
+                  <button type="button" (click)="changeQuantity(1)" [disabled]="quantity() >= maxQuantity"
+                    class="px-3 py-2.5 text-white disabled:opacity-30" [attr.aria-label]="'shop.cart.increase' | transloco">
+                    <i class="pi pi-plus text-xs"></i>
+                  </button>
+                </div>
+                <button type="button" (click)="addToCart()"
+                  class="inline-flex flex-1 items-center justify-center gap-2 rounded-md bg-thgGreen px-6 py-3 font-semibold text-thgDark transition-colors hover:bg-thgGreen-400">
+                  <i class="pi pi-shopping-bag"></i> {{ 'shop.product.add' | transloco }}
+                </button>
+              </div>
+
+              @if (added()) {
+                <div class="flex flex-wrap items-center justify-between gap-3 rounded-[10px] border border-thgGreen/30 bg-thgGreen/10 px-4 py-3" role="status">
+                  <span class="text-sm text-white"><i class="pi pi-check mr-2 text-thgGreen"></i>{{ 'shop.product.added' | transloco }}</span>
+                  <a [routerLink]="link('cart')" class="text-sm font-semibold text-thgGreen hover:underline">
+                    {{ 'shop.product.viewCart' | transloco }} ({{ cart.count() }})
+                  </a>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>

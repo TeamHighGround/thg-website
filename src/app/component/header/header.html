@@ -53,6 +53,10 @@
         <a routerLink="/shop" routerLinkActive="router-link-active"
           class="text-gray-300 hover:text-thgGreen px-3 py-2 rounded-md text-sm font-medium transition-colors duration-200 relative z-10">
           {{ 'header.shop' | transloco }}
+          @if (cart.count()) {
+            <span class="ml-1 inline-grid min-w-5 h-5 place-items-center rounded-full bg-thgGreen px-1 text-[0.7rem] font-bold text-thgDark"
+              [attr.aria-label]="'header.cartCount' | transloco: { count: cart.count() }">{{ cart.count() }}</span>
+          }
         </a>
 
         <a routerLink="/contact" routerLinkActive="router-link-active"
@@ -140,6 +144,10 @@
           class="text-gray-300 hover:text-thgGreen block px-3 py-2 rounded-md text-base font-medium transition-colors duration-200"
           (click)="closeMobileMenu()">
           {{ 'header.shop' | transloco }}
+          @if (cart.count()) {
+            <span class="ml-1 inline-grid min-w-5 h-5 place-items-center rounded-full bg-thgGreen px-1 text-[0.7rem] font-bold text-thgDark"
+              [attr.aria-label]="'header.cartCount' | transloco: { count: cart.count() }">{{ cart.count() }}</span>
+          }
         </a>
 
         <a routerLink="/contact" routerLinkActive="router-link-active"

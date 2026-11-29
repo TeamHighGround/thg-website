@@ -13,6 +13,7 @@
     "ambassadors": "Our Ambassadors",
     "partners": "Our Partners",
     "shop": "Shop",
+    "cartCount": "{{count}} item(s) in the cart",
     "contact": "Contact",
     "careers": "Careers"
   },
@@ -195,11 +196,107 @@
   },
   "shop": {
     "title": "THG Shop",
-    "subtitle": "Order your official merch",
-    "loading": "Loading shop...",
+    "subtitle": "Official Team High Ground merch",
+    "loading": "Loading the shop…",
     "closed": {
       "title": "The shop is currently closed",
-      "message": "Our shop is taking a short break. It will reopen very soon with new products — thanks for your patience and stay tuned!"
+      "message": "Our shop is taking a short break. It will reopen very soon with new products — thanks for your patience!"
+    },
+    "empty": "No products yet. Come back soon!",
+    "soldOut": "Sold out",
+    "customizable": "Customizable",
+    "optional": "optional",
+    "securePayment": "Secure payment by HelloAsso.",
+    "product": {
+      "back": "Back to the shop",
+      "notFound": "This product could not be found",
+      "showImage": "Show image",
+      "size": "Size",
+      "chooseSize": "Please choose a size.",
+      "maxLength": "{{count}} characters max",
+      "required": "This field is required.",
+      "soldOut": "This product is currently sold out.",
+      "add": "Add to cart",
+      "added": "Added to cart!",
+      "viewCart": "View cart",
+      "pickup": "Pick up in person, free",
+      "shipping": "Delivery: {{price}}"
+    },
+    "cart": {
+      "title": "Cart",
+      "continue": "Continue shopping",
+      "empty": "Your cart is empty.",
+      "browse": "Browse the shop",
+      "paymentCancelled": "The payment was interrupted. Your cart has been kept: you can change it or try again.",
+      "removed": "These items are no longer available and were removed from your cart:",
+      "size": "Size: {{size}}",
+      "custom": "Customization: “{{value}}”",
+      "decrease": "Remove one",
+      "increase": "Add one",
+      "remove": "Remove",
+      "pickup": "Pick up in person",
+      "shipping": "Delivery",
+      "free": "Free",
+      "contact": "Your details",
+      "firstName": "First name",
+      "lastName": "Last name",
+      "email": "Email",
+      "phone": "Phone",
+      "address": "Address",
+      "address2": "Address line 2",
+      "zipCode": "Postcode",
+      "city": "City",
+      "franceOnly": "Delivery to mainland France only.",
+      "note": "Message for the team",
+      "invalid": "Please check the fields in red: names in letters only, valid email.",
+      "summary": "Summary",
+      "items": "Items ({{count}})",
+      "shippingCost": "Delivery",
+      "total": "Total",
+      "pay": "Pay with HelloAsso",
+      "redirecting": "Redirecting to HelloAsso…",
+      "helloAssoInfo": "You will be redirected to HelloAsso to pay securely, then brought back here.",
+      "tipInfo": "HelloAsso will suggest a voluntary contribution to its running costs: it is optional and does not go to THG. You can set it to €0.",
+      "haveAccount": "Have an account?",
+      "signIn": "Sign in",
+      "notYou": "Not you?",
+      "signOut": "Sign out",
+      "guestOk": "or order as a guest.",
+      "deliveryFor": "Delivery option for “{{name}}”",
+      "deliveryTitle": "Delivery option",
+      "onlyOption": "Only option available for this item.",
+      "shippingAddress": "Delivery address"
+    },
+    "order": {
+      "checking": "Checking your payment…",
+      "notFound": "This order could not be found",
+      "reference": "Order",
+      "retry": "Check again",
+      "backToCart": "Back to cart",
+      "paid": {
+        "title": "Thank you for your order!",
+        "message": "Your payment is confirmed. HelloAsso has emailed you a receipt."
+      },
+      "fulfilled": {
+        "title": "Order delivered",
+        "message": "Your order has been prepared and handed over or shipped. Thanks for your support!"
+      },
+      "pending": {
+        "title": "Checking your payment",
+        "message": "HelloAsso has not confirmed your payment yet. This page updates by itself; if you paid, the confirmation will arrive in a moment."
+      },
+      "error": {
+        "title": "The payment did not go through",
+        "message": "Something went wrong during payment and you have not been charged. Go back to your cart to try again."
+      },
+      "cancelled": {
+        "title": "Order cancelled",
+        "message": "The payment was not completed, so the order was cancelled. Your cart has been kept if you want to try again."
+      },
+      "refunded": {
+        "title": "Order refunded",
+        "message": "This order has been refunded. The amount will be back on your payment method within a few days."
+      }
     }
   },
   "footer": {
@@ -300,5 +397,51 @@
     "intro": "This site uses no cookies and collects no personal data.",
     "moreInfo": "To learn more,",
     "moreInfoLink": "see our privacy policy."
+  },
+  "account": {
+    "title": "My account",
+    "signIn": "Sign in",
+    "signedInAs": "Signed in as {{email}}",
+    "logout": "Sign out",
+    "logoutError": "Sign-out failed: you are still signed in. Check your internet connection and try again.",
+    "login": {
+      "title": "Sign in or create an account",
+      "intro": "Enter your email: you will receive a link to sign in, no password needed. If you don't have an account yet, it is created at that point.",
+      "submit": "Send me a sign-in link",
+      "invalidEmail": "This email address is not valid.",
+      "note": "An account is optional: you can order without one. It lets you find your orders and details again.",
+      "sentTitle": "Check your email",
+      "sent": "If {{email}} is correct, a sign-in link has just been sent to it. It is valid for 15 minutes.",
+      "otherEmail": "Use another address",
+      "checking": "Signing you in…",
+      "expiredTitle": "This link is no longer valid",
+      "expired": "A sign-in link works only once and expires after a while. Ask for a new one.",
+      "newLink": "Get a new link"
+    },
+    "orders": {
+      "title": "My orders",
+      "none": "You don't have any orders yet.",
+      "status": {
+        "pending": "Pending",
+        "paid": "Paid, being prepared",
+        "fulfilled": "Delivered",
+        "cancelled": "Cancelled",
+        "refunded": "Refunded"
+      }
+    },
+    "profile": {
+      "title": "My details",
+      "intro": "They fill in your cart automatically for your next orders.",
+      "save": "Save",
+      "saved": "Saved",
+      "invalidNames": "First and last name: letters, spaces, apostrophes and hyphens only.",
+      "incompleteAddress": "Incomplete address: fill in the address, postcode and city, or leave all three empty."
+    },
+    "delete": {
+      "button": "Delete my account",
+      "confirm": "Delete your account? Your details and saved cart are erased. Your orders are kept by the association for its accounts, but are no longer linked to an account.",
+      "yes": "Yes, delete my account",
+      "no": "Cancel"
+    }
   }
 }

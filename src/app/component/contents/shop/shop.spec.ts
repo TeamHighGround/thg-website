@@ -25,8 +25,4 @@ describe('ShopComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
-
-  it('should have a sanitized widget URL', () => {
-    expect(component.widgetUrl).toBeTruthy();
-  });
 });

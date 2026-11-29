@@ -9,6 +9,14 @@ Disallow: /cookie-settings
 Disallow: /legal-notice
 Disallow: /privacy-policy
 
+# Boutique : panier et suivi de commande personnels
+Disallow: /shop/cart
+Disallow: /shop/order/
+Disallow: /en/shop/cart
+Disallow: /en/shop/order/
+Disallow: /account
+Disallow: /en/account
+
 # Ancienne adresse du panel, redirigée vers admin.teamhighground.fr
 Disallow: /admin
 Disallow: /admin/
