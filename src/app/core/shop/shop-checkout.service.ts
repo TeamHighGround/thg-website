@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
 
 import { API_BASE_URL } from '../api/api-base-url';
-import { ShopCheckoutRequest, ShopCheckoutResponse, ShopOrder } from '../api/models';
+import { ShopCheckoutRequest, ShopCheckoutResponse, ShopOrder, ShopPromo } from '../api/models';
 
 /**
  * Id of the order just sent to HelloAsso, kept until its order page shows it paid:
@@ -11,6 +11,9 @@ import { ShopCheckoutRequest, ShopCheckoutResponse, ShopOrder } from '../api/mod
  * "Suivre ma commande" link of the e-mail), which must not empty the cart.
  */
 const JUST_CHECKED_OUT_KEY = 'thg-shop-checkout-order';
+
+/** Promo code applied in the cart, kept for the return from HelloAsso; erased once the order is paid. */
+export const PROMO_CODE_KEY = 'thg-shop-promo';
 
 /**
  * Shop calls specific to the buyer: checkout and tracking.
@@ -35,6 +38,28 @@ export class ShopCheckoutService {
       // Storage blocked: the cart simply stays filled after the payment.
     }
     return response;
+  }
+
+  /** Checks a promo code typed in the cart: 404 if it is unknown or no longer valid. */
+  checkPromo(code: string): Promise<ShopPromo> {
+    return firstValueFrom(this.http.post<ShopPromo>(`${this.baseUrl}/api/shop/promo`, { code }));
+  }
+
+  savedPromoCode(): string | null {
+    try {
+      return localStorage.getItem(PROMO_CODE_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  rememberPromoCode(code: string | null): void {
+    try {
+      if (code) localStorage.setItem(PROMO_CODE_KEY, code);
+      else localStorage.removeItem(PROMO_CODE_KEY);
+    } catch {
+      // Storage blocked: the code is typed again after a return from HelloAsso.
+    }
   }
 
   /**

@@ -220,7 +220,8 @@
       "added": "Added to cart!",
       "viewCart": "View cart",
       "pickup": "Pick up in person, free",
-      "shipping": "Delivery: {{price}}"
+      "shipping": "Delivery: {{price}}",
+      "withCustomization": "customization included"
     },
     "cart": {
       "title": "Cart",
@@ -265,7 +266,15 @@
       "deliveryFor": "Delivery option for “{{name}}”",
       "deliveryTitle": "Delivery option",
       "onlyOption": "Only option available for this item.",
-      "shippingAddress": "Delivery address"
+      "shippingAddress": "Delivery address",
+      "promo": {
+        "label": "Promo code",
+        "placeholder": "Enter your code",
+        "apply": "Apply",
+        "remove": "Remove",
+        "applied": "Code {{code}} (−{{percent}}%)",
+        "unused": "This code does not apply to any item in your cart."
+      }
     },
     "order": {
       "checking": "Checking your payment…",

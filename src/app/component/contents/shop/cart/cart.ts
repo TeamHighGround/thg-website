@@ -17,8 +17,8 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { AccountService } from '../../../../core/account/account.service';
 import { ApiService } from '../../../../core/api/api.service';
 import { API_LOADING, ApiState, messageDErreur } from '../../../../core/api/api-state';
-import { ShopDeliveryMethod, ShopResponse } from '../../../../core/api/models';
-import { CUSTOMER_FORM_KEY, CartService, MAX_QUANTITY } from '../../../../core/shop/cart.service';
+import { ShopDeliveryMethod, ShopPromo, ShopResponse } from '../../../../core/api/models';
+import { CUSTOMER_FORM_KEY, CartService, MAX_QUANTITY, lineDiscount } from '../../../../core/shop/cart.service';
 import { ShopCheckoutService } from '../../../../core/shop/shop-checkout.service';
 import { PricePipe, shopLink } from '../../../../core/shop/shop-utils';
 import { EMAIL_PATTERN, NAME_PATTERN } from '../../../../core/validation';
@@ -123,7 +123,33 @@ export class ShopCartPage {
     );
     return [...shipped].reduce((sum, id) => sum + (this.productDelivery().get(id)?.shippingCents ?? 0), 0);
   });
-  readonly totalCents = computed(() => this.cart.itemsCents() + this.shippingCents());
+  // ── Promo code ──────────────────────────────────────────────────────────────
+
+  /** Text of the promo code field. */
+  readonly promoInput = signal('');
+  /** Code checked by the API; the discount is a preview, recomputed at checkout. */
+  readonly promo = signal<ShopPromo | null>(null);
+  readonly promoChecking = signal(false);
+  readonly promoError = signal<string | null>(null);
+
+  /** Discount of each cart line (by line key): only the items the code is given to. */
+  readonly lineDiscounts = computed(() => {
+    const promo = this.promo();
+    const eligible = new Set(promo?.productIds ?? []);
+    return new Map(
+      this.cart
+        .lines()
+        .map((line) => [
+          line.key,
+          promo && eligible.has(line.productId) ? lineDiscount(line.priceCents * line.quantity, promo.percentOff) : 0
+        ])
+    );
+  });
+  readonly discountCents = computed(() => [...this.lineDiscounts().values()].reduce((sum, cents) => sum + cents, 0));
+  /** The code is valid but none of the cart items is concerned (an item was removed). */
+  readonly promoUnused = computed(() => !!this.promo() && this.cart.lines().length > 0 && this.discountCents() === 0);
+
+  readonly totalCents = computed(() => this.cart.itemsCents() - this.discountCents() + this.shippingCents());
 
   /** Fields in error, shown after a payment attempt. */
   readonly invalid = computed(() => {
@@ -154,6 +180,8 @@ export class ShopCartPage {
       }
       void this.handleReturnFromHelloAsso();
       this.ready.set(true);
+      const savedPromo = this.checkoutApi.savedPromoCode();
+      if (savedPromo) void this.applyPromo(savedPromo, true);
       void this.prefillFromAccount();
     });
 
@@ -223,6 +251,34 @@ export class ShopCartPage {
     void this.router.navigate([], { queryParams: {}, replaceUrl: true });
   }
 
+  /**
+   * Checks the typed code with the API. `quiet`: code restored from a previous visit,
+   * silently dropped if it is no longer valid.
+   */
+  async applyPromo(raw = this.promoInput(), quiet = false): Promise<void> {
+    const code = raw.trim();
+    if (!code || this.promoChecking()) return;
+    this.promoChecking.set(true);
+    this.promoError.set(null);
+    try {
+      const promo = await this.checkoutApi.checkPromo(code);
+      this.promo.set(promo);
+      this.promoInput.set('');
+      this.checkoutApi.rememberPromoCode(promo.code);
+    } catch (error) {
+      this.checkoutApi.rememberPromoCode(null);
+      if (!quiet) this.promoError.set(messageDErreur(error));
+    } finally {
+      this.promoChecking.set(false);
+    }
+  }
+
+  removePromo(): void {
+    this.promo.set(null);
+    this.promoError.set(null);
+    this.checkoutApi.rememberPromoCode(null);
+  }
+
   setCustomer(field: keyof CustomerForm, value: string): void {
     this.customer.set({ ...this.customer(), [field]: value });
   }
@@ -240,8 +296,15 @@ export class ShopCartPage {
     this.cart.setDelivery(key, delivery);
   }
 
-  customizationEntries(customization: Record<string, string>): { key: string; value: string }[] {
-    return Object.entries(customization).map(([key, value]) => ({ key, value }));
+  /** Filled customizations of a line, with the extra price of each one (up-to-date catalog). */
+  customizationEntries(
+    productId: string,
+    customization: Record<string, string>
+  ): { key: string; value: string; priceCents: number }[] {
+    const fields = this.products().find((p) => p.id === productId)?.fields ?? [];
+    return Object.entries(customization)
+      .filter(([, value]) => value.trim())
+      .map(([key, value]) => ({ key, value, priceCents: fields.find((f) => f.key === key)?.priceCents ?? 0 }));
   }
 
   async pay(): Promise<void> {
@@ -283,7 +346,9 @@ export class ShopCartPage {
               country: 'FRA'
             }
           : null,
-        note: c.note.trim() || null
+        note: c.note.trim() || null,
+        // A valid code that concerns no item is not sent: the API would refuse the order.
+        promoCode: this.promo() && !this.promoUnused() ? this.promo()!.code : null
       });
       // HelloAsso payment page: the link expires after 15 minutes.
       window.location.href = response.redirectUrl;

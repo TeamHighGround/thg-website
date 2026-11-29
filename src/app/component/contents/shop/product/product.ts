@@ -9,7 +9,7 @@ import { map, switchMap } from 'rxjs';
 import { ApiService } from '../../../../core/api/api.service';
 import { API_LOADING, ApiState } from '../../../../core/api/api-state';
 import { ShopProduct } from '../../../../core/api/models';
-import { CartService, MAX_QUANTITY } from '../../../../core/shop/cart.service';
+import { CartService, MAX_QUANTITY, unitPriceFor } from '../../../../core/shop/cart.service';
 import { PricePipe, formatPrice, shopLink } from '../../../../core/shop/shop-utils';
 import { SITE_URL } from '../../../../services/seo/routes-seo.config';
 import { SeoService } from '../../../../services/seo/seo.service';
@@ -48,6 +48,11 @@ export class ShopProductPage {
   readonly variantId = signal<string | null>(null);
   readonly quantity = signal(1);
   readonly customization = signal<Record<string, string>>({});
+  /** Price of one item with the paid customizations typed so far. */
+  readonly unitPriceCents = computed(() => {
+    const product = this.product();
+    return product ? unitPriceFor(product, this.customization()) : 0;
+  });
   /** True right after an add: shows the confirmation. */
   readonly added = signal(false);
   /** True after an incomplete add attempt: shows the errors. */

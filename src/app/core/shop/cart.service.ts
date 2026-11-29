@@ -32,6 +32,19 @@ export function deliveryFor(product: ShopProduct, wanted?: ShopDeliveryMethod): 
   return product.delivery.pickup ? 'pickup' : 'shipping';
 }
 
+/** Unit price of a line: the item plus each paid customization filled in (same rule as the API). */
+export function unitPriceFor(product: ShopProduct, customization: Record<string, string>): number {
+  return product.fields.reduce(
+    (sum, field) => sum + ((customization[field.key] ?? '').trim() ? (field.priceCents ?? 0) : 0),
+    product.priceCents
+  );
+}
+
+/** Discount of a line for a promo percentage, rounded to the nearest cent (same rule as the API). */
+export function lineDiscount(lineCents: number, percentOff: number): number {
+  return Math.round((lineCents * percentOff) / 100);
+}
+
 function lineKey(productId: string, variantId: string | null, customization: Record<string, string>) {
   const custom = Object.keys(customization)
     .sort()
@@ -90,7 +103,7 @@ export class CartService {
         name: product.name,
         variantId,
         variantLabel: product.variants.find((v) => v.id === variantId)?.label ?? null,
-        priceCents: product.priceCents,
+        priceCents: unitPriceFor(product, customization),
         imageUrl: product.images[0]?.url ?? null,
         quantity: Math.min(MAX_QUANTITY, quantity),
         customization,
@@ -150,7 +163,7 @@ export class CartService {
           slug: product.slug,
           name: product.name,
           variantLabel: variant?.label ?? null,
-          priceCents: product.priceCents,
+          priceCents: unitPriceFor(product, customization),
           imageUrl: product.images[0]?.url ?? null
         }
       ];

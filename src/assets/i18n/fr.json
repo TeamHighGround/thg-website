@@ -220,7 +220,8 @@
       "added": "Ajouté au panier !",
       "viewCart": "Voir le panier",
       "pickup": "Retrait en main propre, gratuit",
-      "shipping": "Livraison : {{price}}"
+      "shipping": "Livraison : {{price}}",
+      "withCustomization": "personnalisation comprise"
     },
     "cart": {
       "title": "Panier",
@@ -265,7 +266,15 @@
       "deliveryFor": "Mode de remise de « {{name}} »",
       "deliveryTitle": "Mode de remise",
       "onlyOption": "Seul mode proposé pour cet article.",
-      "shippingAddress": "Adresse de livraison"
+      "shippingAddress": "Adresse de livraison",
+      "promo": {
+        "label": "Code promo",
+        "placeholder": "Saisissez votre code",
+        "apply": "Appliquer",
+        "remove": "Retirer",
+        "applied": "Code {{code}} (−{{percent}} %)",
+        "unused": "Ce code ne s'applique à aucun article de votre panier."
+      }
     },
     "order": {
       "checking": "Vérification de votre paiement…",

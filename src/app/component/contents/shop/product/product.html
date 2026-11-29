@@ -46,7 +46,12 @@
         <!-- Purchase -->
         <div>
           <h1 class="font-bold text-white text-3xl md:text-4xl leading-tight">{{ p.name }}</h1>
-          <p class="mt-3 text-2xl font-bold text-thgGreen">{{ p.priceCents | price: lang() }}</p>
+          <p class="mt-3 text-2xl font-bold text-thgGreen">
+            {{ unitPriceCents() | price: lang() }}
+            @if (unitPriceCents() > p.priceCents) {
+              <span class="ml-1 text-sm font-normal text-gray-400">{{ 'shop.product.withCustomization' | transloco }}</span>
+            }
+          </p>
 
           @if (p.description) {
             <p class="mt-6 whitespace-pre-line leading-relaxed text-gray-300">{{ p.description }}</p>
@@ -99,6 +104,9 @@
                     {{ field.label }}
                     @if (field.required) { <span class="text-thgGreen">*</span> }
                     @else { <span class="font-normal text-gray-400">({{ 'shop.optional' | transloco }})</span> }
+                    @if (field.priceCents) {
+                      <span class="ml-1 rounded bg-thgGreen/12 px-1.5 py-0.5 text-xs font-semibold text-thgGreen">+{{ field.priceCents | price: lang() }}</span>
+                    }
                   </label>
                   <input [id]="'field-' + field.key" type="text" [maxLength]="field.maxLength"
                     [ngModel]="customization()[field.key] ?? ''" (ngModelChange)="setField(field.key, $event)"

@@ -80,11 +80,20 @@
                           <p class="text-gray-400">{{ 'shop.cart.size' | transloco: { size: line.variant } }}</p>
                         }
                         @for (entry of line.customization; track entry.label) {
-                          <p class="text-gray-400 break-words">{{ entry.label }} : {{ entry.value }}</p>
+                          <p class="text-gray-400 break-words">
+                            {{ entry.label }} : {{ entry.value }}
+                            @if (entry.priceCents) { <span class="text-gray-500">(+{{ entry.priceCents | price: lang() }})</span> }
+                          </p>
                         }
                         <p class="text-gray-400">{{ (line.delivery === 'shipping' ? 'shop.cart.shipping' : 'shop.cart.pickup') | transloco }}</p>
                       </div>
                       <span class="shrink-0 text-gray-300">{{ line.unitPriceCents * line.quantity | price: lang() }}</span>
+                    </li>
+                  }
+                  @if (order.promoCode && order.discountCents) {
+                    <li class="flex justify-between py-3 text-sm text-thgGreen">
+                      <span>{{ 'shop.cart.promo.applied' | transloco: { code: order.promoCode, percent: order.promoPercent } }}</span>
+                      <span>−{{ order.discountCents | price: lang() }}</span>
                     </li>
                   }
                   @if (order.address) {

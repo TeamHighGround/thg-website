@@ -226,6 +226,8 @@ export interface ShopField {
   label: string;
   required: boolean;
   maxLength: number;
+  /** Supplément par exemplaire quand le champ est rempli ; 0 = gratuit. */
+  priceCents: number;
 }
 
 /** Produit de la boutique ; montants en centimes TTC. */
@@ -282,6 +284,15 @@ export interface ShopCheckoutRequest {
   /** Obligatoire dès qu'une ligne est livrée. */
   address: ShopAddress | null;
   note: string | null;
+  /** Code promo saisi dans le panier ; `null` : aucun. */
+  promoCode: string | null;
+}
+
+/** `POST /api/shop/promo` : code valable et articles auxquels il s'applique. */
+export interface ShopPromo {
+  code: string;
+  percentOff: number;
+  productIds: string[];
 }
 
 export interface ShopCheckoutResponse {
@@ -307,10 +318,17 @@ export interface ShopOrder {
     variant: string | null;
     quantity: number;
     delivery: ShopDeliveryMethod;
+    /** Personnalisations payantes comprises. */
     unitPriceCents: number;
-    customization: { label: string; value: string }[];
+    /** Réduction du code promo sur toute la ligne. */
+    discountCents: number;
+    customization: { label: string; value: string; priceCents: number }[];
   }[];
+  /** Avant réduction. */
   itemsCents: number;
+  promoCode: string | null;
+  promoPercent: number | null;
+  discountCents: number;
   shippingCents: number;
   totalCents: number;
 }

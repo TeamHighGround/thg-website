@@ -99,6 +99,7 @@ export class ShopOrderPage {
       // e-mail link must leave a cart being filled (and the account cart) alone.
       if ((order.status === 'paid' || order.status === 'fulfilled') && this.checkoutApi.takeJustCheckedOut(order.id)) {
         this.cart.clear();
+        this.checkoutApi.rememberPromoCode(null);
       }
       if (order.status !== 'pending') return;
     } catch {

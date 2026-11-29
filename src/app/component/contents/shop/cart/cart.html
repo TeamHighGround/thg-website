@@ -55,11 +55,22 @@
                       @if (line.variantLabel) {
                         <p class="text-sm text-gray-400">{{ 'shop.cart.size' | transloco: { size: line.variantLabel } }}</p>
                       }
-                      @for (entry of customizationEntries(line.customization); track entry.key) {
-                        <p class="text-sm text-gray-400 break-words">{{ 'shop.cart.custom' | transloco: { value: entry.value } }}</p>
+                      @for (entry of customizationEntries(line.productId, line.customization); track entry.key) {
+                        <p class="text-sm text-gray-400 break-words">
+                          {{ 'shop.cart.custom' | transloco: { value: entry.value } }}
+                          @if (entry.priceCents) { <span class="text-gray-500">(+{{ entry.priceCents | price: lang() }})</span> }
+                        </p>
                       }
                     </div>
-                    <span class="shrink-0 font-semibold text-white">{{ line.priceCents * line.quantity | price: lang() }}</span>
+                    @let lineDiscount = lineDiscounts().get(line.key) ?? 0;
+                    <span class="shrink-0 text-right">
+                      @if (lineDiscount) {
+                        <span class="block text-sm text-gray-500 line-through">{{ line.priceCents * line.quantity | price: lang() }}</span>
+                        <span class="block font-semibold text-thgGreen">{{ line.priceCents * line.quantity - lineDiscount | price: lang() }}</span>
+                      } @else {
+                        <span class="font-semibold text-white">{{ line.priceCents * line.quantity | price: lang() }}</span>
+                      }
+                    </span>
                   </div>
                   <div class="mt-3 flex items-center justify-between gap-3">
                     <div class="inline-flex items-center rounded-md border border-white/15">
@@ -271,6 +282,14 @@
               <dt>{{ 'shop.cart.items' | transloco: { count: cart.count() } }}</dt>
               <dd>{{ cart.itemsCents() | price: lang() }}</dd>
             </div>
+            @if (promo(); as p) {
+              @if (discountCents()) {
+                <div class="flex justify-between text-thgGreen">
+                  <dt>{{ 'shop.cart.promo.applied' | transloco: { code: p.code, percent: p.percentOff } }}</dt>
+                  <dd>−{{ discountCents() | price: lang() }}</dd>
+                </div>
+              }
+            }
             <div class="flex justify-between text-gray-300">
               <dt>{{ 'shop.cart.shippingCost' | transloco }}</dt>
               <dd>
@@ -283,6 +302,41 @@
               <dd class="text-thgGreen">{{ totalCents() | price: lang() }}</dd>
             </div>
           </dl>
+
+          <!-- Promo code -->
+          <div class="mt-4 border-t border-white/10 pt-4">
+            @if (promo(); as p) {
+              <div class="flex items-center justify-between gap-3 rounded-md border border-thgGreen/30 bg-thgGreen/8 px-3 py-2 text-sm">
+                <span class="min-w-0 text-white">
+                  <i class="pi pi-tag mr-1.5 text-thgGreen"></i><span class="font-mono font-semibold">{{ p.code }}</span>
+                  <span class="text-gray-300"> −{{ p.percentOff }} %</span>
+                </span>
+                <button type="button" (click)="removePromo()" class="shrink-0 text-xs text-gray-400 underline hover:text-white">
+                  {{ 'shop.cart.promo.remove' | transloco }}
+                </button>
+              </div>
+              @if (promoUnused()) {
+                <p class="mt-2 text-xs text-amber-200">{{ 'shop.cart.promo.unused' | transloco }}</p>
+              }
+            } @else {
+              <label for="promo-code" class="mb-1.5 block text-sm text-gray-300">{{ 'shop.cart.promo.label' | transloco }}</label>
+              <form class="flex gap-2" (submit)="$event.preventDefault(); applyPromo()">
+                <input id="promo-code" type="text" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false"
+                  [ngModel]="promoInput()" (ngModelChange)="promoInput.set($event); promoError.set(null)" name="promoCode"
+                  [placeholder]="'shop.cart.promo.placeholder' | transloco"
+                  class="min-w-0 flex-1 rounded-md border border-white/15 bg-white/5 px-3 py-2 font-mono text-sm uppercase text-white placeholder:normal-case placeholder:font-sans placeholder:text-gray-500 focus:border-thgGreen focus:outline-none"
+                  [class.border-red-400]="promoError()" />
+                <button type="submit" [disabled]="!promoInput().trim() || promoChecking()"
+                  class="shrink-0 rounded-md border border-white/20 px-4 py-2 text-sm font-semibold text-white transition-colors hover:border-thgGreen hover:text-thgGreen disabled:opacity-40">
+                  @if (promoChecking()) { <i class="pi pi-spin pi-spinner"></i> }
+                  @else { {{ 'shop.cart.promo.apply' | transloco }} }
+                </button>
+              </form>
+              @if (promoError(); as message) {
+                <p class="mt-2 text-xs text-red-300" role="alert">{{ message }}</p>
+              }
+            }
+          </div>
 
           @if (error(); as message) {
             <p class="mt-4 rounded-md border border-red-400/30 bg-red-400/10 px-3 py-2 text-sm text-red-200" role="alert">
