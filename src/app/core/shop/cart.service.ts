@@ -26,6 +26,21 @@ export const MAX_QUANTITY = 10;
 /** Details typed in the cart, kept for the return from HelloAsso; erased at sign-out. */
 export const CUSTOMER_FORM_KEY = 'thg-shop-customer';
 
+/**
+ * Order paid: its message to the team is dropped from the saved details, so it is not
+ * sent again with the next order. Name, e-mail and address stay for next time.
+ */
+export function forgetOrderNote(): void {
+  try {
+    const saved = JSON.parse(localStorage.getItem(CUSTOMER_FORM_KEY) ?? 'null');
+    if (saved && typeof saved === 'object' && 'note' in saved) {
+      localStorage.setItem(CUSTOMER_FORM_KEY, JSON.stringify({ ...saved, note: '' }));
+    }
+  } catch {
+    // Nothing saved, or storage blocked.
+  }
+}
+
 /** Method kept for a line: the choice made if it is offered, otherwise the first one offered. */
 export function deliveryFor(product: ShopProduct, wanted?: ShopDeliveryMethod): ShopDeliveryMethod {
   if (wanted && product.delivery[wanted]) return wanted;

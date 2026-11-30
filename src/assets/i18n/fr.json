@@ -253,7 +253,7 @@
       "city": "Ville",
       "franceOnly": "Livraison en France métropolitaine uniquement.",
       "note": "Message pour l'équipe",
-      "invalid": "Vérifiez les champs en rouge : nom et prénom en lettres uniquement, e-mail valide.",
+      "invalid": "Vérifiez les champs en rouge : nom et prénom en lettres uniquement, e-mail et téléphone valides, adresse complète pour une livraison.",
       "summary": "Récapitulatif",
       "items": "Articles ({{count}})",
       "shippingCost": "Livraison",
@@ -443,7 +443,12 @@
       "checking": "Connexion en cours…",
       "expiredTitle": "Ce lien n'est plus valide",
       "expired": "Un lien de connexion ne sert qu'une fois et expire au bout d'un moment. Demandez-en un nouveau.",
-      "newLink": "Recevoir un nouveau lien"
+      "newLink": "Recevoir un nouveau lien",
+      "confirmTitle": "Se connecter à la boutique",
+      "confirm": "Vous allez vous connecter au compte {{email}}.",
+      "confirmButton": "Me connecter",
+      "notYou": "Ce n'est pas votre adresse ? Ne cliquez pas : ce lien vous a peut-être été envoyé par quelqu'un d'autre. Fermez simplement cette page.",
+      "otherAccount": "Vous êtes actuellement connecté avec {{current}} : ce compte sera remplacé par {{email}} sur cet appareil."
     },
     "orders": {
       "title": "Mes commandes",

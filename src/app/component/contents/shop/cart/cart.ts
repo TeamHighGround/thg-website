@@ -36,6 +36,17 @@ interface CustomerForm {
   note: string;
 }
 
+/** Form fields in page order: the first one in error gets the focus. */
+const FIELD_IDS: [keyof CustomerForm, string][] = [
+  ['line1', 'cart-line1'],
+  ['zipCode', 'cart-zip'],
+  ['city', 'cart-city'],
+  ['firstName', 'cart-first-name'],
+  ['lastName', 'cart-last-name'],
+  ['email', 'cart-email'],
+  ['phone', 'cart-phone']
+];
+
 const EMPTY_CUSTOMER: CustomerForm = {
   firstName: '',
   lastName: '',
@@ -186,14 +197,24 @@ export class ShopCartPage {
     });
 
     // Catalog loaded: prices, availability and delivery methods of the cart brought up to date.
+    // Shop closed: the API sends no catalog, which says nothing about the items. The cart
+    // is left as it is, to be found again when the shop reopens.
     effect(() => {
       const data = this.state().data;
-      if (!data || !this.ready()) return;
+      if (!data || !data.open || !this.ready()) return;
       // The cart is written here: do not subscribe to it.
       untracked(() => {
         const removed = this.cart.refresh(data.products);
         if (removed.length) this.removedItems.set(removed);
       });
+    });
+
+    // An error of the last payment attempt (stock, promo code…) no longer applies once
+    // the cart or the code changed: it would contradict what the buyer just fixed.
+    effect(() => {
+      this.cart.lines();
+      this.promo();
+      untracked(() => this.error.set(null));
     });
   }
 
@@ -315,7 +336,11 @@ export class ShopCartPage {
   async pay(): Promise<void> {
     this.submitted.set(true);
     this.error.set(null);
-    if (this.invalid().size || !this.cart.lines().length || this.paying()) return;
+    if (this.invalid().size) {
+      this.focusFirstError();
+      return;
+    }
+    if (!this.cart.lines().length || this.paying()) return;
 
     const c = this.customer();
     const shipping = this.hasShipping();
@@ -361,5 +386,18 @@ export class ShopCartPage {
       this.error.set(messageDErreur(error));
       this.paying.set(false);
     }
+  }
+
+  /**
+   * The fields sit below the summary and its button on a computer: without this, a
+   * click on "Pay" with a field in error seems to do nothing.
+   */
+  private focusFirstError(): void {
+    const invalid = this.invalid();
+    const id = FIELD_IDS.find(([field]) => invalid.has(field))?.[1];
+    const input = id ? document.getElementById(id) : null;
+    if (!input) return;
+    input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    input.focus({ preventScroll: true });
   }
 }

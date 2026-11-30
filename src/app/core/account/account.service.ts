@@ -103,6 +103,12 @@ export class AccountService {
     await firstValueFrom(this.http.post<void>(this.url('/login'), { email, lang, returnTo }));
   }
 
+  /** E-mail of a sign-in link, without using it up: shown before the buyer confirms. */
+  async previewLink(token: string): Promise<string> {
+    const { email } = await firstValueFrom(this.http.post<{ email: string }>(this.url('/verify/preview'), { token }));
+    return email;
+  }
+
   /** Validates the link received by e-mail: opens the session and brings the cart over. */
   async verify(token: string): Promise<void> {
     const customer = await firstValueFrom(this.http.post<Customer>(this.url('/verify'), { token }));

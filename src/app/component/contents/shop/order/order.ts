@@ -12,7 +12,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
 import { ShopOrder } from '../../../../core/api/models';
-import { CartService } from '../../../../core/shop/cart.service';
+import { CartService, forgetOrderNote } from '../../../../core/shop/cart.service';
 import { ShopCheckoutService } from '../../../../core/shop/shop-checkout.service';
 import { PricePipe, shopLink } from '../../../../core/shop/shop-utils';
 import { SeoService } from '../../../../services/seo/seo.service';
@@ -100,6 +100,7 @@ export class ShopOrderPage {
       if ((order.status === 'paid' || order.status === 'fulfilled') && this.checkoutApi.takeJustCheckedOut(order.id)) {
         this.cart.clear();
         this.checkoutApi.rememberPromoCode(null);
+        forgetOrderNote();
       }
       if (order.status !== 'pending') return;
     } catch {

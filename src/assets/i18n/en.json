@@ -253,7 +253,7 @@
       "city": "City",
       "franceOnly": "Delivery to mainland France only.",
       "note": "Message for the team",
-      "invalid": "Please check the fields in red: names in letters only, valid email.",
+      "invalid": "Please check the fields in red: names in letters only, valid email and phone, full address for a delivery.",
       "summary": "Summary",
       "items": "Items ({{count}})",
       "shippingCost": "Delivery",
@@ -443,7 +443,12 @@
       "checking": "Signing you in…",
       "expiredTitle": "This link is no longer valid",
       "expired": "A sign-in link works only once and expires after a while. Ask for a new one.",
-      "newLink": "Get a new link"
+      "newLink": "Get a new link",
+      "confirmTitle": "Sign in to the shop",
+      "confirm": "You are about to sign in to the account {{email}}.",
+      "confirmButton": "Sign in",
+      "notYou": "Not your address? Do not click: someone else may have sent you this link. Just close this page.",
+      "otherAccount": "You are currently signed in as {{current}}: this account will be replaced by {{email}} on this device."
     },
     "orders": {
       "title": "My orders",

@@ -198,9 +198,16 @@ d'iframe HelloAsso.
 ### Comptes clients (`component/contents/account/`, `core/account/`)
 
 Facultatifs : l'achat sans compte reste possible. Connexion **sans mot de passe** par
-un lien reçu par e-mail (`/account`, puis `/account/login?token=…` qui valide le lien).
+un lien reçu par e-mail (`/account`, puis `/account/login?token=…`).
 Ils n'ont rien à voir avec les comptes du panel ni ceux du hub.
 
+- `/account/login` **ne consomme jamais le lien tout seul** : il affiche l'e-mail du
+  lien (`POST /api/account/verify/preview`) et ne se connecte qu'au clic sur « Me
+  connecter ». Sinon un lien envoyé par quelqu'un d'autre connecterait le visiteur au
+  compte de cette personne (ses commandes partiraient vers elle), et les antivirus de
+  messagerie qui ouvrent les liens les épuiseraient.
+- Umami est chargé avec `data-exclude-search="true"` : les jetons de commande et de
+  connexion, passés en paramètre d'adresse, ne doivent jamais finir dans les statistiques.
 - `AccountService` ne vit que dans le navigateur : session vérifiée après l'hydratation,
   jamais pendant le rendu serveur. Le cookie `thg_customer` est `httpOnly` ; l'indice
   `thg-shop-signed-in` (localStorage) évite d'interroger l'API pour chaque visiteur

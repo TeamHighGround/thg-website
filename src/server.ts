@@ -43,6 +43,47 @@ const HASHED_FILE =
   /[\\/](?:main|chunk|polyfills|styles)-[A-Za-z0-9_-]{8}\.(?:js|css)$|[\\/]bundle-assets[\\/]/;
 
 /**
+ * Content Security Policy of the public site. Scripts: the site, Umami and the X
+ * widget (SSBU page) only; `'unsafe-inline'` stays because Angular inlines its event
+ * replay script in the server-rendered HTML. Everything else is closed: no plugin, no
+ * framing of the site (clickjacking), no `<base>` or form pointing elsewhere, and
+ * connections only to the site and its analytics.
+ */
+const CONTENT_SECURITY_POLICY = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://analytics.teamhighground.fr https://platform.twitter.com https://cdn.syndication.twimg.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://platform.twitter.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "connect-src 'self' https://analytics.teamhighground.fr",
+  'frame-src https://platform.twitter.com https://syndication.twitter.com',
+  "frame-ancestors 'self'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "object-src 'none'"
+].join('; ');
+
+/**
+ * Security headers on everything this server sends (pages and static files). The API
+ * sets its own (helmet). HSTS matches the API's, already sent on this domain; it and
+ * `upgrade-insecure-requests` only apply behind HTTPS, so the local dev server on
+ * http://localhost keeps working.
+ */
+app.use((req, res, next) => {
+  const https = req.get('x-forwarded-proto') === 'https';
+  res.setHeader(
+    'Content-Security-Policy',
+    https ? `${CONTENT_SECURITY_POLICY}; upgrade-insecure-requests` : CONTENT_SECURITY_POLICY
+  );
+  if (https) res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader('X-Frame-Options', 'SAMEORIGIN');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+  next();
+});
+
+/**
  * Fichiers statiques du bundle navigateur.
  * `index: false` : la page d'accueil doit passer par le rendu Angular, pas être
  * servie telle quelle depuis le disque.
