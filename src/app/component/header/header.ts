@@ -1,10 +1,12 @@
-import { Component, OnInit, AfterViewInit, ElementRef, ViewChild, inject, PLATFORM_ID, HostListener, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnInit, AfterViewInit, ElementRef, ViewChild, inject, PLATFORM_ID, HostListener, ChangeDetectionStrategy, afterNextRender } from '@angular/core';
 import { isPlatformBrowser, CommonModule } from '@angular/common';
 import { Router, NavigationEnd } from '@angular/router';
 import { RouterModule } from '@angular/router';
 import { CdkMenu, CdkMenuItem, CdkMenuTrigger } from '@angular/cdk/menu';
 import { TranslocoModule } from '@jsverse/transloco';
 import { filter } from 'rxjs/operators';
+import { AccountService } from '../../core/account/account.service';
+import { CartService } from '../../core/shop/cart.service';
 
 @Component({
   selector: 'app-header',
@@ -16,6 +18,10 @@ import { filter } from 'rxjs/operators';
 export class Header implements OnInit, AfterViewInit {
   @ViewChild('navContainer', { static: false }) navContainer!: ElementRef;
   private platformId = inject(PLATFORM_ID);
+
+  /** Pastille du nombre d'articles du panier, à côté du lien Boutique. */
+  readonly cart = inject(CartService);
+  private readonly account = inject(AccountService);
 
   mobileMenuOpen = false;
   activeIndicatorStyle = { left: '0px', width: '0px' };
@@ -43,7 +49,14 @@ export class Header implements OnInit, AfterViewInit {
     this.lastScrollY = currentScrollY;
   }
 
-  constructor(private router: Router) { }
+  constructor(private router: Router) {
+    // Après l'hydratation : le panier n'existe que dans le navigateur.
+    // Le compte client suit sur toutes les pages, pour enregistrer le panier.
+    afterNextRender(() => {
+      this.cart.restore();
+      void this.account.loadIfRemembered();
+    });
+  }
 
   ngOnInit() {
     if (!isPlatformBrowser(this.platformId)) return;

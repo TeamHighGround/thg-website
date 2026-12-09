@@ -25,6 +25,11 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'partners', renderMode: RenderMode.Server },
 
   { path: 'shop', renderMode: RenderMode.Server },
+  { path: 'shop/cart', renderMode: RenderMode.Server },
+  { path: 'shop/order/:id', renderMode: RenderMode.Server },
+  { path: 'shop/:slug', renderMode: RenderMode.Server },
+  { path: 'account', renderMode: RenderMode.Server },
+  { path: 'account/login', renderMode: RenderMode.Server },
   { path: 'contact', renderMode: RenderMode.Server },
   { path: 'careers', renderMode: RenderMode.Server },
   { path: 'legal-notice', renderMode: RenderMode.Server },
@@ -42,6 +47,11 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'en/partners', renderMode: RenderMode.Server },
 
   { path: 'en/shop', renderMode: RenderMode.Server },
+  { path: 'en/shop/cart', renderMode: RenderMode.Server },
+  { path: 'en/shop/order/:id', renderMode: RenderMode.Server },
+  { path: 'en/shop/:slug', renderMode: RenderMode.Server },
+  { path: 'en/account', renderMode: RenderMode.Server },
+  { path: 'en/account/login', renderMode: RenderMode.Server },
   { path: 'en/contact', renderMode: RenderMode.Server },
   { path: 'en/careers', renderMode: RenderMode.Server },
   { path: 'en/legal-notice', renderMode: RenderMode.Server },

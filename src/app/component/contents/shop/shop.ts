@@ -1,44 +1,53 @@
-import { Component, computed, inject, PLATFORM_ID, ChangeDetectionStrategy } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
-import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
-import { TranslocoModule } from '@jsverse/transloco';
-import { SiteSettingsService } from '../../../core/api/site-settings.service';
+import { Component, computed, inject, ChangeDetectionStrategy, afterNextRender } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 
-/** Seules les pages HelloAsso en https peuvent être intégrées (même règle que l'API). */
-function estUrlHelloAsso(valeur: string): boolean {
-  try {
-    const url = new URL(valeur);
-    return url.protocol === 'https:' && /(^|\.)helloasso\.com$/i.test(url.hostname);
-  } catch {
-    return false;
-  }
-}
+import { AccountService } from '../../../core/account/account.service';
+import { ApiService } from '../../../core/api/api.service';
+import { API_LOADING, ApiState } from '../../../core/api/api-state';
+import { ShopProduct, ShopResponse } from '../../../core/api/models';
+import { CartService } from '../../../core/shop/cart.service';
+import { PricePipe, shopLink } from '../../../core/shop/shop-utils';
 
 /**
- * Boutique : widget HelloAsso en iframe.
+ * Boutique : catalogue des produits, géré dans le panel (« Boutique »).
  *
- * Ouverture et adresse du widget se règlent dans le panel (« Boutique »). Fermée,
- * ou si l'API est injoignable, la page affiche un message d'attente.
+ * Le paiement passe par HelloAsso Checkout depuis le panier. Fermée, ou si
+ * l'API est injoignable, la page affiche un message d'attente.
  */
 @Component({
   selector: 'app-shop',
   standalone: true,
-  imports: [TranslocoModule],
+  imports: [TranslocoModule, RouterLink, PricePipe],
   templateUrl: './shop.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './shop.scss'
 })
 export class ShopComponent {
-  private readonly sanitizer = inject(DomSanitizer);
-  private readonly reglages = inject(SiteSettingsService);
+  private readonly api = inject(ApiService);
+  readonly cart = inject(CartService);
+  /** « Se connecter » ou « Mon compte » selon la session (vérifiée par le header). */
+  readonly account = inject(AccountService);
 
-  readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
-  readonly chargement = computed(() => this.reglages.statut() === 'loading');
+  readonly lang = toSignal(inject(TranslocoService).langChanges$, { initialValue: 'fr' });
 
-  /** Adresse du widget, `null` si la boutique est fermée. */
-  readonly widgetUrl = computed<SafeResourceUrl | null>(() => {
-    const { enabled, url } = this.reglages.boutique();
-    if (!enabled || !url || !estUrlHelloAsso(url)) return null;
-    return this.sanitizer.bypassSecurityTrustResourceUrl(url);
+  /** État de `GET /api/shop`. */
+  readonly state = toSignal(this.api.getShop(), {
+    initialValue: API_LOADING as ApiState<ShopResponse>
   });
+
+  readonly open = computed(() => this.state().data?.open ?? false);
+  readonly products = computed(() => this.state().data?.products ?? []);
+
+  readonly link = (...segments: string[]) => shopLink(this.lang(), ...segments);
+  readonly accountLink = () => (this.lang() === 'en' ? ['/en', 'account'] : ['/account']);
+
+  sizes(product: ShopProduct): string {
+    return product.variants.map((variant) => variant.label).join(' · ');
+  }
+
+  constructor() {
+    afterNextRender(() => this.cart.restore());
+  }
 }

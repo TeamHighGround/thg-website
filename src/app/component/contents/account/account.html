@@ -1,0 +1,214 @@
+<section class="min-h-screen pt-12 pb-12 sm:pb-16 md:pb-20 lg:pb-28">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    <a [routerLink]="link()" class="mb-8 inline-flex items-center gap-2 text-sm text-gray-400 transition-colors hover:text-thgGreen">
+      <i class="pi pi-arrow-left text-xs"></i> {{ 'shop.product.back' | transloco }}
+    </a>
+
+    <h1 class="mb-8 font-bold text-white text-3xl md:text-4xl">{{ 'account.title' | transloco }}</h1>
+
+    @if (!account.checked()) {
+      <p class="text-center text-gray-400 py-16">{{ 'shop.loading' | transloco }}</p>
+    } @else if (!account.loggedIn()) {
+      <!-- Sign-in by e-mail link -->
+      <div class="max-w-lg rounded-[10px] border border-white/8 bg-white/2.5 p-6">
+        @if (sentTo(); as address) {
+          <i class="pi pi-envelope text-3xl text-thgGreen mb-4 block"></i>
+          <h2 class="text-xl font-bold text-white mb-2">{{ 'account.login.sentTitle' | transloco }}</h2>
+          <p class="text-gray-300">{{ 'account.login.sent' | transloco: { email: address } }}</p>
+          <button type="button" (click)="sentTo.set(null)" class="mt-5 text-sm text-thgGreen hover:underline">
+            {{ 'account.login.otherEmail' | transloco }}
+          </button>
+        } @else {
+          <h2 class="text-xl font-bold text-white mb-2">{{ 'account.login.title' | transloco }}</h2>
+          <p class="text-gray-300 mb-5">{{ 'account.login.intro' | transloco }}</p>
+          <form (ngSubmit)="requestLink()" class="space-y-3">
+            <label for="account-email" class="block text-sm text-gray-300">{{ 'shop.cart.email' | transloco }}</label>
+            <input id="account-email" name="email" type="email" autocomplete="email" maxlength="255"
+              [ngModel]="email()" (ngModelChange)="email.set($event)"
+              class="w-full rounded-md border border-white/15 bg-white/5 px-3 py-2.5 text-white outline-none focus:border-thgGreen" />
+            @if (loginError(); as error) {
+              <p class="text-sm text-red-300" role="alert">
+                {{ error === 'invalid' ? ('account.login.invalidEmail' | transloco) : error }}
+              </p>
+            }
+            <button type="submit" [disabled]="sending()"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-md bg-thgGreen px-6 py-3 font-semibold text-thgDark transition-colors hover:bg-thgGreen-400 disabled:opacity-60">
+              @if (sending()) { <i class="pi pi-spin pi-spinner"></i> } @else { <i class="pi pi-envelope"></i> }
+              {{ 'account.login.submit' | transloco }}
+            </button>
+          </form>
+          <p class="mt-4 text-xs leading-relaxed text-gray-500">{{ 'account.login.note' | transloco }}</p>
+        }
+      </div>
+    } @else {
+      @let customer = account.customer()!;
+      <p class="-mt-5 mb-8 text-gray-400">{{ 'account.signedInAs' | transloco: { email: customer.email } }}</p>
+
+      <!-- Orders -->
+      <section class="mb-10">
+        <h2 class="mb-4 text-xl font-bold text-white">{{ 'account.orders.title' | transloco }}</h2>
+        @if (orders() === null) {
+          <p class="text-gray-400">{{ 'shop.loading' | transloco }}</p>
+        } @else if (!orders()!.length) {
+          <div class="rounded-[10px] border border-white/8 bg-white/2.5 px-5 py-8 text-center">
+            <p class="text-gray-300 mb-4">{{ 'account.orders.none' | transloco }}</p>
+            <a [routerLink]="link()" class="text-thgGreen hover:underline">{{ 'shop.cart.browse' | transloco }}</a>
+          </div>
+        } @else {
+          <div class="space-y-3">
+            @for (order of orders(); track order.id) {
+              <details class="group rounded-[10px] border border-white/8 bg-white/2.5">
+                <summary class="flex cursor-pointer list-none flex-wrap items-center gap-3 px-5 py-4">
+                  <span class="font-mono font-semibold text-white">{{ order.reference }}</span>
+                  <span class="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                    [class]="order.status === 'paid' ? 'bg-thgGreen/15 text-thgGreen' : 'bg-white/8 text-gray-300'">
+                    {{ 'account.orders.status.' + order.status | transloco }}
+                  </span>
+                  <span class="text-sm text-gray-400">
+                    {{ formatDate(order.createdAt) }} · {{ 'shop.cart.items' | transloco: { count: articleCount(order) } }}
+                  </span>
+                  <span class="ml-auto font-semibold text-white">{{ order.totalCents | price: lang() }}</span>
+                  <i class="pi pi-chevron-down text-xs text-gray-500 transition-transform group-open:rotate-180"></i>
+                </summary>
+                <ul class="divide-y divide-white/8 border-t border-white/8 px-5">
+                  @for (line of order.lines; track $index) {
+                    <li class="flex justify-between gap-4 py-3 text-sm">
+                      <div class="min-w-0">
+                        <p class="text-white">{{ line.quantity }} × {{ line.name }}</p>
+                        @if (line.variant) {
+                          <p class="text-gray-400">{{ 'shop.cart.size' | transloco: { size: line.variant } }}</p>
+                        }
+                        @for (entry of line.customization; track entry.label) {
+                          <p class="text-gray-400 break-words">
+                            {{ entry.label }} : {{ entry.value }}
+                            @if (entry.priceCents) { <span class="text-gray-500">(+{{ entry.priceCents | price: lang() }})</span> }
+                          </p>
+                        }
+                        <p class="text-gray-400">{{ (line.delivery === 'shipping' ? 'shop.cart.shipping' : 'shop.cart.pickup') | transloco }}</p>
+                      </div>
+                      <span class="shrink-0 text-gray-300">{{ line.unitPriceCents * line.quantity | price: lang() }}</span>
+                    </li>
+                  }
+                  @if (order.promoCode && order.discountCents) {
+                    <li class="flex justify-between py-3 text-sm text-thgGreen">
+                      <span>{{ 'shop.cart.promo.applied' | transloco: { code: order.promoCode, percent: order.promoPercent } }}</span>
+                      <span>−{{ order.discountCents | price: lang() }}</span>
+                    </li>
+                  }
+                  @if (order.address) {
+                    <li class="flex justify-between py-3 text-sm text-gray-400">
+                      <span>{{ 'shop.cart.shippingCost' | transloco }}</span>
+                      <span>{{ order.shippingCents | price: lang() }}</span>
+                    </li>
+                  }
+                </ul>
+              </details>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- Details -->
+      <section class="mb-10 rounded-[10px] border border-white/8 bg-white/2.5 p-5">
+        <h2 class="mb-1 text-xl font-bold text-white">{{ 'account.profile.title' | transloco }}</h2>
+        <p class="mb-5 text-sm text-gray-400">{{ 'account.profile.intro' | transloco }}</p>
+        <form (ngSubmit)="saveProfile()" class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label for="profile-first-name" class="mb-1 block text-sm text-gray-300">{{ 'shop.cart.firstName' | transloco }}</label>
+            <input id="profile-first-name" name="firstName" type="text" autocomplete="given-name" maxlength="60"
+              [ngModel]="profile().firstName" (ngModelChange)="setProfile('firstName', $event)"
+              class="w-full rounded-md border border-white/15 bg-white/5 px-3 py-2.5 text-white outline-none focus:border-thgGreen" />
+          </div>
+          <div>
+            <label for="profile-last-name" class="mb-1 block text-sm text-gray-300">{{ 'shop.cart.lastName' | transloco }}</label>
+            <input id="profile-last-name" name="lastName" type="text" autocomplete="family-name" maxlength="60"
+              [ngModel]="profile().lastName" (ngModelChange)="setProfile('lastName', $event)"
+              class="w-full rounded-md border border-white/15 bg-white/5 px-3 py-2.5 text-white outline-none focus:border-thgGreen" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="profile-phone" class="mb-1 block text-sm text-gray-300">
+              {{ 'shop.cart.phone' | transloco }} <span class="text-gray-500">({{ 'shop.optional' | transloco }})</span>
+            </label>
+            <input id="profile-phone" name="phone" type="tel" autocomplete="tel" maxlength="20"
+              [ngModel]="profile().phone" (ngModelChange)="setProfile('phone', $event)"
+              class="w-full rounded-md border border-white/15 bg-white/5 px-3 py-2.5 text-white outline-none focus:border-thgGreen sm:max-w-xs" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="profile-line1" class="mb-1 block text-sm text-gray-300">{{ 'shop.cart.address' | transloco }}</label>
+            <input id="profile-line1" name="line1" type="text" autocomplete="address-line1" maxlength="200"
+              [ngModel]="profile().line1" (ngModelChange)="setProfile('line1', $event)"
+              class="w-full rounded-md border border-white/15 bg-white/5 px-3 py-2.5 text-white outline-none focus:border-thgGreen" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="profile-line2" class="mb-1 block text-sm text-gray-300">{{ 'shop.cart.address2' | transloco }}</label>
+            <input id="profile-line2" name="line2" type="text" autocomplete="address-line2" maxlength="200"
+              [ngModel]="profile().line2" (ngModelChange)="setProfile('line2', $event)"
+              class="w-full rounded-md border border-white/15 bg-white/5 px-3 py-2.5 text-white outline-none focus:border-thgGreen" />
+          </div>
+          <div>
+            <label for="profile-zip" class="mb-1 block text-sm text-gray-300">{{ 'shop.cart.zipCode' | transloco }}</label>
+            <input id="profile-zip" name="zipCode" type="text" autocomplete="postal-code" maxlength="12"
+              [ngModel]="profile().zipCode" (ngModelChange)="setProfile('zipCode', $event)"
+              class="w-full rounded-md border border-white/15 bg-white/5 px-3 py-2.5 text-white outline-none focus:border-thgGreen" />
+          </div>
+          <div>
+            <label for="profile-city" class="mb-1 block text-sm text-gray-300">{{ 'shop.cart.city' | transloco }}</label>
+            <input id="profile-city" name="city" type="text" autocomplete="address-level2" maxlength="100"
+              [ngModel]="profile().city" (ngModelChange)="setProfile('city', $event)"
+              class="w-full rounded-md border border-white/15 bg-white/5 px-3 py-2.5 text-white outline-none focus:border-thgGreen" />
+          </div>
+
+          <div class="sm:col-span-2 flex flex-wrap items-center gap-3">
+            <button type="submit" [disabled]="saving()"
+              class="inline-flex items-center gap-2 rounded-md bg-thgGreen px-5 py-2.5 font-semibold text-thgDark hover:bg-thgGreen-400 disabled:opacity-60">
+              @if (saving()) { <i class="pi pi-spin pi-spinner"></i> } @else { <i class="pi pi-save"></i> }
+              {{ 'account.profile.save' | transloco }}
+            </button>
+            @if (saved()) {
+              <span class="text-sm text-thgGreen" role="status"><i class="pi pi-check mr-1"></i>{{ 'account.profile.saved' | transloco }}</span>
+            }
+            @if (profileError(); as error) {
+              <span class="text-sm text-red-300" role="alert">
+                @switch (error) {
+                  @case ('names') { {{ 'account.profile.invalidNames' | transloco }} }
+                  @case ('address') { {{ 'account.profile.incompleteAddress' | transloco }} }
+                  @default { {{ error }} }
+                }
+              </span>
+            }
+          </div>
+        </form>
+      </section>
+
+      <!-- Session -->
+      <section class="flex flex-wrap items-center gap-4 border-t border-white/8 pt-6">
+        <button type="button" (click)="logout()"
+          class="inline-flex items-center gap-2 rounded-md border border-white/15 px-4 py-2 text-sm font-semibold text-white hover:border-thgGreen/50">
+          <i class="pi pi-sign-out"></i> {{ 'account.logout' | transloco }}
+        </button>
+        @if (logoutFailed()) {
+          <p class="w-full text-sm text-red-300" role="alert">{{ 'account.logoutError' | transloco }}</p>
+        }
+        @if (!confirmDelete()) {
+          <button type="button" (click)="confirmDelete.set(true)" class="text-sm text-gray-400 hover:text-red-300">
+            {{ 'account.delete.button' | transloco }}
+          </button>
+        } @else {
+          <div class="w-full rounded-[10px] border border-red-400/30 bg-red-400/10 p-4" role="alertdialog">
+            <p class="text-sm text-red-100 mb-3">{{ 'account.delete.confirm' | transloco }}</p>
+            <div class="flex flex-wrap gap-3">
+              <button type="button" (click)="deleteAccount()"
+                class="rounded-md bg-red-400/90 px-4 py-2 text-sm font-semibold text-thgDark hover:bg-red-300">
+                {{ 'account.delete.yes' | transloco }}
+              </button>
+              <button type="button" (click)="confirmDelete.set(false)" class="text-sm text-gray-300 hover:text-white">
+                {{ 'account.delete.no' | transloco }}
+              </button>
+            </div>
+          </div>
+        }
+      </section>
+    }
+  </div>
+</section>

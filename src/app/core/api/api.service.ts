@@ -12,6 +12,8 @@ import {
   NewsPostDetail,
   PartnerKind,
   PartnersResponse,
+  ShopProduct,
+  ShopResponse,
   SiteSettingsResponse,
   TeamsResponse,
   TimelineResponse
@@ -84,6 +86,22 @@ export class ApiService {
   getJobs(): Observable<ApiState<JobsResponse>> {
     return this.selonLangue((lang) =>
       this.recupererAvecTransfert<JobsResponse>('/api/jobs', { lang })
+    );
+  }
+
+  /** `GET /api/shop` — état de la boutique, modes de remise et catalogue. */
+  getShop(): Observable<ApiState<ShopResponse>> {
+    return this.selonLangue((lang) =>
+      this.recupererAvecTransfert<ShopResponse>('/api/shop', { lang })
+    );
+  }
+
+  /** `GET /api/shop/products/:slug` — fiche d'un produit. */
+  getShopProduct(slug: string): Observable<ApiState<ShopProduct>> {
+    return this.selonLangue((lang) =>
+      this.recupererAvecTransfert<ShopProduct>(`/api/shop/products/${encodeURIComponent(slug)}`, {
+        lang
+      })
     );
   }
 

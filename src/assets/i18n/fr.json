@@ -13,6 +13,7 @@
     "ambassadors": "Nos ambassadeurs",
     "partners": "Nos partenaires",
     "shop": "Boutique",
+    "cartCount": "{{count}} article(s) dans le panier",
     "contact": "Contact",
     "careers": "Nous rejoindre"
   },
@@ -195,11 +196,120 @@
   },
   "shop": {
     "title": "Boutique THG",
-    "subtitle": "Commandez votre merch officiel",
-    "loading": "Chargement de la boutique...",
+    "subtitle": "Le merch officiel de la Team High Ground",
+    "loading": "Chargement de la boutique…",
     "closed": {
       "title": "La boutique est actuellement fermée",
       "message": "Notre boutique fait une petite pause. Elle rouvrira très bientôt avec de nouveaux produits — merci pour votre patience !"
+    },
+    "empty": "Aucun produit pour le moment. Revenez bientôt !",
+    "soldOut": "Épuisé",
+    "customizable": "Personnalisable",
+    "optional": "facultatif",
+    "securePayment": "Paiement sécurisé par HelloAsso.",
+    "product": {
+      "back": "Retour à la boutique",
+      "notFound": "Ce produit est introuvable",
+      "showImage": "Afficher l'image",
+      "size": "Taille",
+      "chooseSize": "Choisissez une taille.",
+      "maxLength": "{{count}} caractères maximum",
+      "required": "Ce champ est obligatoire.",
+      "soldOut": "Ce produit est épuisé pour le moment.",
+      "add": "Ajouter au panier",
+      "added": "Ajouté au panier !",
+      "viewCart": "Voir le panier",
+      "pickup": "Retrait en main propre",
+      "shipping": "Livraison",
+      "withCustomization": "personnalisation comprise",
+      "free": "Gratuit",
+      "deliveryTitle": "Mode de remise",
+      "deliveryChoice": "au choix dans le panier",
+      "or": "ou"
+    },
+    "cart": {
+      "title": "Panier",
+      "continue": "Continuer mes achats",
+      "empty": "Votre panier est vide.",
+      "browse": "Découvrir la boutique",
+      "paymentCancelled": "Le paiement a été interrompu. Votre panier est conservé : vous pouvez le modifier ou réessayer.",
+      "removed": "Ces articles ne sont plus disponibles et ont été retirés de votre panier :",
+      "size": "Taille : {{size}}",
+      "custom": "{{label}} : « {{value}} »",
+      "decrease": "Retirer un exemplaire",
+      "increase": "Ajouter un exemplaire",
+      "remove": "Retirer",
+      "pickup": "Retrait en main propre",
+      "shipping": "Livraison",
+      "free": "Gratuit",
+      "contact": "Vos coordonnées",
+      "firstName": "Prénom",
+      "lastName": "Nom",
+      "email": "E-mail",
+      "phone": "Téléphone",
+      "address": "Adresse",
+      "address2": "Complément d'adresse",
+      "zipCode": "Code postal",
+      "city": "Ville",
+      "franceOnly": "Livraison en France métropolitaine uniquement.",
+      "note": "Message pour l'équipe",
+      "invalid": "Vérifiez les champs en rouge : nom et prénom en lettres uniquement, e-mail et téléphone valides, adresse complète pour une livraison.",
+      "summary": "Récapitulatif",
+      "items": "Articles ({{count}})",
+      "shippingCost": "Livraison",
+      "total": "Total",
+      "pay": "Payer avec HelloAsso",
+      "redirecting": "Redirection vers HelloAsso…",
+      "helloAssoInfo": "Vous allez être redirigé vers HelloAsso pour payer en toute sécurité, puis ramené ici.",
+      "tipInfo": "HelloAsso vous proposera une contribution volontaire à son fonctionnement : elle est facultative et ne revient pas à la THG. Vous pouvez la mettre à 0 €.",
+      "haveAccount": "Vous avez un compte ?",
+      "signIn": "Se connecter",
+      "notYou": "Pas vous ?",
+      "signOut": "Se déconnecter",
+      "guestOk": "ou commandez sans compte.",
+      "deliveryFor": "Mode de remise de « {{name}} »",
+      "deliveryTitle": "Mode de remise",
+      "onlyOption": "Seul mode proposé pour cet article.",
+      "shippingAddress": "Adresse de livraison",
+      "promo": {
+        "label": "Code promo",
+        "placeholder": "Saisissez votre code",
+        "apply": "Appliquer",
+        "remove": "Retirer",
+        "applied": "Code {{code}} (−{{percent}} %)",
+        "unused": "Ce code ne s'applique à aucun article de votre panier."
+      }
+    },
+    "order": {
+      "checking": "Vérification de votre paiement…",
+      "notFound": "Cette commande est introuvable",
+      "reference": "Commande",
+      "retry": "Vérifier à nouveau",
+      "backToCart": "Retour au panier",
+      "paid": {
+        "title": "Merci pour votre commande !",
+        "message": "Votre paiement est confirmé. HelloAsso vous a envoyé un reçu par e-mail."
+      },
+      "fulfilled": {
+        "title": "Commande remise",
+        "message": "Votre commande a été préparée et vous a été remise ou expédiée. Merci pour votre soutien !"
+      },
+      "pending": {
+        "title": "Paiement en cours de vérification",
+        "message": "HelloAsso ne nous a pas encore confirmé votre paiement. Cette page se met à jour toute seule ; si vous avez payé, la confirmation arrive dans quelques instants."
+      },
+      "error": {
+        "title": "Le paiement n'a pas abouti",
+        "message": "Une erreur est survenue pendant le paiement et vous n'avez pas été débité. Retournez au panier pour réessayer."
+      },
+      "cancelled": {
+        "title": "Commande annulée",
+        "message": "Le paiement n'a pas été effectué, la commande a été annulée. Votre panier est conservé si vous souhaitez réessayer."
+      },
+      "refunded": {
+        "title": "Commande remboursée",
+        "message": "Cette commande a été remboursée. Le montant revient sur votre moyen de paiement sous quelques jours."
+      }
     }
   },
   "footer": {
@@ -214,6 +324,7 @@
     "social": {
       "title": "Suivez-nous"
     },
+    "legalForm": "Association loi 1901",
     "all_rights_reserved": "Tous droits réservés"
   },
   "legalNotice": {
@@ -222,12 +333,23 @@
       "title": "Éditeur du site",
       "denomination": "Dénomination",
       "legalForm": "Forme juridique",
+      "rna": "N° RNA",
+      "siren": "N° SIREN",
+      "siret": "SIRET (siège social)",
+      "creationDate": "Date de création",
+      "joafe": "Publication au Journal Officiel (JOAFE)",
       "headquarters": "Siège social",
       "email": "Email",
       "director": "Directeur de la publication",
+      "officialSite": "Le site teamhighground.fr est le site officiel de l'association TEAM HIGH GROUND, RNA W353025084.",
       "values": {
-        "denomination": "Team High Ground (THG)",
-        "legalForm": "Association loi 1901",
+        "denomination": "TEAM HIGH GROUND (THG)",
+        "legalForm": "Association loi 1901, déclarée à la préfecture d'Ille-et-Vilaine",
+        "rna": "W353025084",
+        "siren": "944 060 110",
+        "siret": "944 060 110 00011",
+        "creationDate": "18/04/2025",
+        "joafe": "29/04/2025",
         "headquarters": "4 avenue Sergent Maginot, 35000 Rennes",
         "director": "Briac Pannetier-Becel, Président"
       }
@@ -236,9 +358,11 @@
       "title": "Hébergement",
       "host": "Hébergeur",
       "address": "Adresse",
+      "phone": "Téléphone",
       "values": {
-        "host": "Team High Ground (THG), auto-hébergé sur un serveur privé virtuel (VPS)",
-        "address": "4 avenue Sergent Maginot, 35000 Rennes, France"
+        "host": "OVH SAS",
+        "address": "2 rue Kellermann, 59100 Roubaix, France",
+        "phone": "+33 9 72 10 10 07"
       }
     },
     "intellectualProperty": {
@@ -300,5 +424,56 @@
     "intro": "Ce site n'utilise aucun cookie et ne collecte aucune donnée personnelle.",
     "moreInfo": "Pour en savoir plus,",
     "moreInfoLink": "consultez notre politique de confidentialité."
+  },
+  "account": {
+    "title": "Mon compte",
+    "signIn": "Se connecter",
+    "signedInAs": "Connecté avec {{email}}",
+    "logout": "Me déconnecter",
+    "logoutError": "La déconnexion n'a pas abouti : vous êtes toujours connecté. Vérifiez votre connexion internet puis réessayez.",
+    "login": {
+      "title": "Se connecter ou créer un compte",
+      "intro": "Saisissez votre e-mail : vous recevez un lien pour vous connecter, sans mot de passe. Si vous n'avez pas encore de compte, il est créé à ce moment-là.",
+      "submit": "Recevoir mon lien de connexion",
+      "invalidEmail": "Cette adresse e-mail n'est pas valide.",
+      "note": "Le compte est facultatif : vous pouvez commander sans. Il permet de retrouver vos commandes et vos coordonnées.",
+      "sentTitle": "Vérifiez vos e-mails",
+      "sent": "Si l'adresse {{email}} est correcte, un lien de connexion vient d'y être envoyé. Il est valable 15 minutes.",
+      "otherEmail": "Utiliser une autre adresse",
+      "checking": "Connexion en cours…",
+      "expiredTitle": "Ce lien n'est plus valide",
+      "expired": "Un lien de connexion ne sert qu'une fois et expire au bout d'un moment. Demandez-en un nouveau.",
+      "newLink": "Recevoir un nouveau lien",
+      "confirmTitle": "Se connecter à la boutique",
+      "confirm": "Vous allez vous connecter au compte {{email}}.",
+      "confirmButton": "Me connecter",
+      "notYou": "Ce n'est pas votre adresse ? Ne cliquez pas : ce lien vous a peut-être été envoyé par quelqu'un d'autre. Fermez simplement cette page.",
+      "otherAccount": "Vous êtes actuellement connecté avec {{current}} : ce compte sera remplacé par {{email}} sur cet appareil."
+    },
+    "orders": {
+      "title": "Mes commandes",
+      "none": "Vous n'avez pas encore de commande.",
+      "status": {
+        "pending": "En attente",
+        "paid": "Payée, en préparation",
+        "fulfilled": "Remise",
+        "cancelled": "Annulée",
+        "refunded": "Remboursée"
+      }
+    },
+    "profile": {
+      "title": "Mes coordonnées",
+      "intro": "Elles remplissent automatiquement le panier lors de vos prochaines commandes.",
+      "save": "Enregistrer",
+      "saved": "Enregistré",
+      "invalidNames": "Nom et prénom : lettres, espaces, apostrophes et tirets uniquement.",
+      "incompleteAddress": "Adresse incomplète : renseignez l'adresse, le code postal et la ville, ou laissez les trois vides."
+    },
+    "delete": {
+      "button": "Supprimer mon compte",
+      "confirm": "Supprimer votre compte ? Vos coordonnées et votre panier enregistré sont effacés. Vos commandes sont conservées par l'association pour sa comptabilité, mais ne sont plus reliées à un compte.",
+      "yes": "Oui, supprimer mon compte",
+      "no": "Annuler"
+    }
   }
 }

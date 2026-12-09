@@ -1,0 +1,122 @@
+<section class="min-h-screen pt-12 pb-12 sm:pb-16 md:pb-20 lg:pb-28">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+
+    @if (notFound()) {
+      <div class="bg-white/2.5 border border-white/8 rounded-[10px] px-6 py-16 text-center">
+        <i class="pi pi-search text-4xl text-thgGreen-300 mb-5 block"></i>
+        <h1 class="text-2xl font-bold text-white mb-3">{{ 'shop.order.notFound' | transloco }}</h1>
+        <a [routerLink]="link()" class="text-thgGreen hover:underline">{{ 'shop.product.back' | transloco }}</a>
+      </div>
+    } @else if (!order()) {
+      <p class="text-center text-gray-400 py-16">{{ 'shop.order.checking' | transloco }}</p>
+    } @else {
+      @let o = order()!;
+
+      <!-- Status -->
+      <div class="rounded-[10px] border border-white/8 bg-white/2.5 px-6 py-10 text-center">
+        @switch (o.status) {
+          @case ('paid') {
+            <i class="pi pi-check-circle text-5xl text-thgGreen mb-5 block"></i>
+            <h1 class="text-2xl md:text-3xl font-bold text-white mb-3">{{ 'shop.order.paid.title' | transloco }}</h1>
+            <p class="text-gray-300">{{ 'shop.order.paid.message' | transloco }}</p>
+          }
+          @case ('fulfilled') {
+            <i class="pi pi-box text-5xl text-thgGreen mb-5 block"></i>
+            <h1 class="text-2xl md:text-3xl font-bold text-white mb-3">{{ 'shop.order.fulfilled.title' | transloco }}</h1>
+            <p class="text-gray-300">{{ 'shop.order.fulfilled.message' | transloco }}</p>
+          }
+          @case ('pending') {
+            @if (paymentError) {
+              <i class="pi pi-exclamation-triangle text-5xl text-amber-300 mb-5 block"></i>
+              <h1 class="text-2xl md:text-3xl font-bold text-white mb-3">{{ 'shop.order.error.title' | transloco }}</h1>
+              <p class="text-gray-300">{{ 'shop.order.error.message' | transloco }}</p>
+            } @else {
+              <i class="pi pi-clock text-5xl text-thgGreen-300 mb-5 block"></i>
+              <h1 class="text-2xl md:text-3xl font-bold text-white mb-3">{{ 'shop.order.pending.title' | transloco }}</h1>
+              <p class="text-gray-300">{{ 'shop.order.pending.message' | transloco }}</p>
+            }
+            @if (gaveUp()) {
+              <button type="button" (click)="retry()"
+                class="mt-6 inline-flex items-center gap-2 rounded-md border border-white/15 px-4 py-2 text-sm font-semibold text-white hover:border-thgGreen/50">
+                <i class="pi pi-refresh"></i> {{ 'shop.order.retry' | transloco }}
+              </button>
+            }
+          }
+          @case ('cancelled') {
+            <i class="pi pi-times-circle text-5xl text-gray-400 mb-5 block"></i>
+            <h1 class="text-2xl md:text-3xl font-bold text-white mb-3">{{ 'shop.order.cancelled.title' | transloco }}</h1>
+            <p class="text-gray-300 mb-6">{{ 'shop.order.cancelled.message' | transloco }}</p>
+            <a [routerLink]="link('cart')"
+              class="inline-flex items-center gap-2 rounded-md bg-thgGreen px-5 py-2.5 font-semibold text-thgDark hover:bg-thgGreen-400">
+              {{ 'shop.order.backToCart' | transloco }}
+            </a>
+          }
+          @case ('refunded') {
+            <i class="pi pi-replay text-5xl text-gray-300 mb-5 block"></i>
+            <h1 class="text-2xl md:text-3xl font-bold text-white mb-3">{{ 'shop.order.refunded.title' | transloco }}</h1>
+            <p class="text-gray-300">{{ 'shop.order.refunded.message' | transloco }}</p>
+          }
+        }
+        <p class="mt-6 text-sm text-gray-400">
+          {{ 'shop.order.reference' | transloco }}
+          <span class="font-mono font-semibold text-white">{{ o.reference }}</span>
+          · {{ formatDate(o.createdAt) }}
+        </p>
+      </div>
+
+      <!-- Summary -->
+      <div class="mt-6 rounded-[10px] border border-white/8 bg-white/2.5 p-5">
+        <h2 class="mb-4 font-semibold text-white text-lg">{{ 'shop.cart.summary' | transloco }}</h2>
+        <ul class="divide-y divide-white/8">
+          @for (line of o.lines; track $index) {
+            <li class="flex justify-between gap-4 py-3">
+              <div class="min-w-0">
+                <p class="font-medium text-white">{{ line.quantity }} × {{ line.name }}</p>
+                @if (line.variant) {
+                  <p class="text-sm text-gray-400">{{ 'shop.cart.size' | transloco: { size: line.variant } }}</p>
+                }
+                @for (entry of line.customization; track entry.label) {
+                  <p class="text-sm text-gray-400 break-words">
+                    {{ entry.label }} : {{ entry.value }}
+                    @if (entry.priceCents) { <span class="text-gray-500">(+{{ entry.priceCents | price: lang() }})</span> }
+                  </p>
+                }
+                <p class="text-sm text-gray-400">
+                  <i class="pi mr-1 text-[0.7rem]" [class.pi-truck]="line.delivery === 'shipping'" [class.pi-map-marker]="line.delivery !== 'shipping'"></i>{{ (line.delivery === 'shipping' ? 'shop.cart.shipping' : 'shop.cart.pickup') | transloco }}
+                </p>
+              </div>
+              <span class="shrink-0 text-white">{{ line.unitPriceCents * line.quantity | price: lang() }}</span>
+            </li>
+          }
+        </ul>
+        <dl class="mt-3 space-y-2 border-t border-white/10 pt-3 text-sm">
+          @if (o.promoCode && o.discountCents) {
+            <div class="flex justify-between text-thgGreen">
+              <dt>{{ 'shop.cart.promo.applied' | transloco: { code: o.promoCode, percent: o.promoPercent } }}</dt>
+              <dd>−{{ o.discountCents | price: lang() }}</dd>
+            </div>
+          }
+          @if (o.address) {
+            <div class="flex justify-between text-gray-300">
+              <dt>{{ 'shop.cart.shippingCost' | transloco }}</dt>
+              <dd>{{ o.shippingCents | price: lang() }}</dd>
+            </div>
+          }
+          <div class="flex justify-between text-base font-bold text-white">
+            <dt>{{ 'shop.cart.total' | transloco }}</dt>
+            <dd class="text-thgGreen">{{ o.totalCents | price: lang() }}</dd>
+          </div>
+        </dl>
+        @if (o.address; as a) {
+          <p class="mt-4 text-sm text-gray-400">
+            {{ a.line1 }}@if (a.line2) {, {{ a.line2 }}}, {{ a.zipCode }} {{ a.city }}
+          </p>
+        }
+      </div>
+
+      <div class="mt-8 text-center">
+        <a [routerLink]="link()" class="text-sm text-thgGreen hover:underline">{{ 'shop.cart.continue' | transloco }}</a>
+      </div>
+    }
+  </div>
+</section>

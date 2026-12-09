@@ -106,7 +106,7 @@ Définies dans `src/app/app.routes.ts`, dupliquées sous `/en` pour l'anglais. L
 sont en anglais dans les deux langues.
 
 `/` · `/about` · `/teams/lol` · `/teams/tft` · `/teams/ssbu` · `/news` · `/partners` ·
-`/ambassadors` · `/shop` · `/contact` · `/careers` (« Nous rejoindre ») · `/legal-notice` ·
+`/ambassadors` · `/shop` (+ `/shop/:slug`, `/shop/cart`, `/shop/order/:id`) · `/contact` · `/careers` (« Nous rejoindre ») · `/legal-notice` ·
 `/privacy-policy` · `/cookie-settings` (chargée à la demande)
 
 ### Ajouter une page
@@ -127,9 +127,17 @@ sont en anglais dans les deux langues.
 ## Traductions (Transloco)
 
 - Langues `fr` (défaut) et `en`. Fichiers : `src/assets/i18n/fr.json` et `en.json`.
-  Le navigateur les charge en HTTP ; le serveur les **importe à la compilation**
-  (`transloco-loader.server.ts`) : une clé modifiée exige de relancer le serveur de dev
-  ou de rebuilder. `transloco.config.ts` (`public/assets/i18n/`) n'est utilisé par rien.
+  Le serveur les **importe à la compilation** (`transloco-loader.server.ts`) et le
+  navigateur par `import()` dynamique (`transloco-loader.ts`) : le build en fait des
+  chunks hachés, dont l'URL change à chaque modification. Ne pas revenir à un chargement
+  HTTP de `assets/i18n/*.json` : une URL fixe restait en cache chez les visiteurs, qui
+  voyaient d'anciens textes et des clés brutes après l'hydratation. Une clé modifiée exige
+  de relancer le serveur de dev ou de rebuilder. `transloco.config.ts`
+  (`public/assets/i18n/`) n'est utilisé par rien.
+- Cache (`src/server.ts`) : un an (`immutable`) pour les seuls fichiers hachés
+  (`main|chunk|polyfills|styles-XXXXXXXX`, `bundle-assets/`), `no-cache` pour le reste.
+  En production, le bloc par extension de `thg-infra/nginx/thg.conf` impose encore un an
+  aux images et polices, même non hachées.
 - Format à respecter : JSON indenté de 2 espaces, **fins de ligne CRLF**, accents non
   échappés. Les fichiers ne contiennent que l'interface (titres, boutons, messages) :
   le contenu éditorial est en base.
@@ -159,17 +167,56 @@ sont en anglais dans les deux langues.
 
 ## Boutique (`component/contents/shop/`)
 
-Iframe HelloAsso intégrée : tout le merch est géré sur la boutique HelloAsso de
-l'association.
+Boutique **faite maison** : catalogue, panier et suivi de commande sont servis par l'API
+et gérés dans le panel ; HelloAsso ne sert qu'à **encaisser** (API Checkout). Plus
+d'iframe HelloAsso.
 
-- Ouverture/fermeture et URL du widget se règlent dans le panel (Boutique), stockées dans
-  `site_settings` (`shopEnabled`, `shopUrl`) et lues via `SiteSettingsService.boutique()`.
-  Fermée (ou API injoignable), la page affiche `shop.closed.*`.
-- L'URL n'est acceptée que sur `helloasso.com` en https — vérifié par l'API **et** par
-  `shop.ts` avant `DomSanitizer.bypassSecurityTrustResourceUrl()`.
-- L'iframe n'est rendue que côté navigateur ; en SSR, `shop.loading` est affiché à la place.
-- `allow="payment"` autorise le paiement ; un handler `onload` ajuste la hauteur via les
-  `postMessage` envoyés par HelloAsso.
+- Pages : `/shop` (catalogue, `shop.ts`), `/shop/:slug` (fiche, `product/`),
+  `/shop/cart` (panier et coordonnées, `cart/`, chargé à la demande),
+  `/shop/order/:id?token=…` (retour de HelloAsso, `order/`, chargé à la demande).
+  `cart` et `order` sont déclarés **avant** `:slug` dans `app.routes.ts`.
+- Catalogue et fiche passent par `ApiService` (`getShop`, `getShopProduct`) : rendus
+  côté serveur, ils sont dans le HTML brut. Le prix affiché n'est qu'indicatif : l'API
+  recalcule tout au paiement.
+- Le panier (`core/shop/cart.service.ts`) vit dans le `localStorage` et n'existe pas côté
+  serveur : il est restauré dans un `afterNextRender` (`cart.restore()`), jamais avant,
+  sinon l'hydratation échoue (pastille du header, pages boutique).
+- Paiement : `ShopCheckoutService.checkout()` crée la commande, puis
+  `window.location.href = redirectUrl` (page HelloAsso, valable 15 min). HelloAsso
+  renvoie sur `/shop/order/:id?token=…` (succès, `&error=1` en cas d'échec) ou sur
+  `/shop/cart?cancel=<id>&token=…` (retour sans payer : la commande est annulée pour
+  rendre le stock, le panier est gardé).
+- La page de commande ne croit pas le `code=succeeded` de HelloAsso : elle interroge
+  l'API (qui revérifie auprès de HelloAsso) et réessaie toutes les 3 s tant que la
+  commande est `pending`, minuteur hors zone Angular. Le jeton de commande n'est lu
+  que dans le navigateur.
+- Montants en centimes, affichés par le pipe `price` (`core/shop/shop-utils.ts`).
+  Liens internes : `shopLink(lang, …)`, qui ajoute `/en` sur le site anglais.
+- `/api/settings` ne donne plus que `shop.enabled` (boutique ouverte **et** HelloAsso
+  configuré sur l'API).
+
+### Comptes clients (`component/contents/account/`, `core/account/`)
+
+Facultatifs : l'achat sans compte reste possible. Connexion **sans mot de passe** par
+un lien reçu par e-mail (`/account`, puis `/account/login?token=…`).
+Ils n'ont rien à voir avec les comptes du panel ni ceux du hub.
+
+- `/account/login` **ne consomme jamais le lien tout seul** : il affiche l'e-mail du
+  lien (`POST /api/account/verify/preview`) et ne se connecte qu'au clic sur « Me
+  connecter ». Sinon un lien envoyé par quelqu'un d'autre connecterait le visiteur au
+  compte de cette personne (ses commandes partiraient vers elle), et les antivirus de
+  messagerie qui ouvrent les liens les épuiseraient.
+- Umami est chargé avec `data-exclude-search="true"` : les jetons de commande et de
+  connexion, passés en paramètre d'adresse, ne doivent jamais finir dans les statistiques.
+- `AccountService` ne vit que dans le navigateur : session vérifiée après l'hydratation,
+  jamais pendant le rendu serveur. Le cookie `thg_customer` est `httpOnly` ; l'indice
+  `thg-shop-signed-in` (localStorage) évite d'interroger l'API pour chaque visiteur
+  (`loadIfRemembered()`, appelé par le header).
+- Connecté, le panier est fusionné avec celui du compte puis enregistré à chaque
+  changement (`PUT /api/account/cart`) ; à la déconnexion, le panier local est vidé.
+- Le panier pré-remplit les coordonnées du client connecté et propose « Se connecter »
+  (avec `returnTo=/shop/cart`) aux autres.
+- `returnTo` n'est suivi que s'il commence par `/` : jamais de redirection externe.
 
 ## SEO
 

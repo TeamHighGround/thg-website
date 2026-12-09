@@ -165,6 +165,38 @@ export const ROUTES_SEO_CONFIG: RoutesSeoConfig = {
       twitterCard: 'summary_large_image'
     }
   },
+  '/shop/cart': {
+    fr: {
+      title: 'Panier | Boutique THG',
+      description: 'Votre panier de la boutique Team High Ground.',
+      keywords: [],
+      type: 'website',
+      noIndex: true
+    },
+    en: {
+      title: 'Cart | THG Shop',
+      description: 'Your Team High Ground shop cart.',
+      keywords: [],
+      type: 'website',
+      noIndex: true
+    }
+  },
+  '/account': {
+    fr: {
+      title: 'Mon compte | Boutique THG',
+      description: 'Votre compte de la boutique Team High Ground : commandes et coordonnées.',
+      keywords: [],
+      type: 'website',
+      noIndex: true
+    },
+    en: {
+      title: 'My account | THG Shop',
+      description: 'Your Team High Ground shop account: orders and details.',
+      keywords: [],
+      type: 'website',
+      noIndex: true
+    }
+  },
   '/contact': {
     fr: {
       title: 'Contact | Rejoindre THG ou Devenir Partenaire',
