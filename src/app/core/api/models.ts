@@ -30,6 +30,8 @@ export interface Media {
 export interface Game {
   slug: string;
   name: string;
+  /** Text shown while the game has no published team; `null` = the site's default text. */
+  emptyText: string | null;
 }
 
 /**
@@ -62,13 +64,16 @@ export interface Team {
   description: string | null;
   logo: Media | null;
   rosterImage: Media | null;
+  /** X (Twitter) post URLs to embed under the description, in display order. */
+  tweets: string[];
   players: TeamMember[];
   staff: TeamMember[];
 }
 
 /** `GET /api/teams?game=<slug>&lang=<lang>` */
 export interface TeamsResponse {
-  game: Game;
+  /** `null` when the game does not exist (yet) in the API: see `ApiService.getTeams`. */
+  game: Game | null;
   roles: Role[];
   teams: Team[];
 }

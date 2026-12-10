@@ -1,8 +1,8 @@
 import { Injectable, PLATFORM_ID, TransferState, inject, makeStateKey } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { TranslocoService } from '@jsverse/transloco';
-import { Observable, of, switchMap, tap } from 'rxjs';
+import { Observable, catchError, of, switchMap, tap, throwError } from 'rxjs';
 
 import { API_BASE_URL } from './api-base-url';
 import { ApiState, versApiState } from './api-state';
@@ -50,7 +50,15 @@ export class ApiService {
   /** `GET /api/teams?game=<slug>` — roster et rôles d'un jeu. */
   getTeams(game: string): Observable<ApiState<TeamsResponse>> {
     return this.selonLangue((lang) =>
-      this.recupererAvecTransfert<TeamsResponse>('/api/teams', { game, lang })
+      this.recupererAvecTransfert<TeamsResponse>('/api/teams', { game, lang }).pipe(
+        // An unknown or unpublished game simply has no team yet: the page shows
+        // its default text instead of an error.
+        catchError((error: unknown) =>
+          error instanceof HttpErrorResponse && error.status === 404
+            ? of<TeamsResponse>({ game: null, roles: [], teams: [] })
+            : throwError(() => error)
+        )
+      )
     );
   }
 

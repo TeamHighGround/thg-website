@@ -1,8 +1,8 @@
 import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 
 import { TranslocoModule } from '@jsverse/transloco';
-import { SocialLinksComponent } from '../../../../shared/social-links/social-links';
-import { TeamMember } from '../../../../../core/api/models';
+import { SocialLinksComponent } from '../../../shared/social-links/social-links';
+import { TeamMember } from '../../../../core/api/models';
 
 @Component({
   selector: 'app-team-card',

@@ -123,14 +123,6 @@
     "teams": {
       "lol": {
         "title": "League Of Legends",
-        "roster": {
-          "title": "Roster",
-          "description": "The players representing THG in competition"
-        },
-        "staff": {
-          "title": "Coaching Staff",
-          "description": "A team supervised by experienced profiles to support the roster's progression"
-        },
         "casting": {
           "title": "In-house casting all year !",
           "description": " All matches are cast in French on twitch, with the voice and passion of EzzaTv."
@@ -139,14 +131,22 @@
         "follow-us": "Follow our journey throughout the year... This is just the beginning."
       },
       "tft": {
-        "title": "Teamfight Tactics",
-        "text": "We are a Breton organization also present on TFT. If you also want to improve at the game and wish to represent our colors in tournaments, do not hesitate to contact us."
+        "title": "Teamfight Tactics"
       },
       "ssbu": {
-        "title": "Super Smash Bros Ultimate",
-        "description": "THG is making its mark on the Super Smash Bros Ultimate scene with the arrival of NaetorU, a key figure of the Breton SSBU esports scene! A new playground, the same ambition: representing Brittany at the highest level and bringing the Smash community to life in our colors.",
-        "imageAlt": "NaetorU joins THG on Super Smash Bros Ultimate"
-      }
+        "title": "Super Smash Bros Ultimate"
+      },
+      "roster": {
+        "title": "Roster",
+        "description": "The players representing THG in competition"
+      },
+      "staff": {
+        "title": "Coaching Staff",
+        "description": "A team supervised by experienced profiles to support the roster's progression"
+      },
+      "empty": "We are a Breton organization also present on {{game}}. If you also want to improve at the game and wish to represent our colors in tournaments, do not hesitate to contact us.",
+      "back": "All teams",
+      "notFound": "This team does not exist or is no longer online."
     },
     "ambassadors": {
       "title": "Our Ambassadors",

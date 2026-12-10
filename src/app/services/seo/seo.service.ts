@@ -48,7 +48,9 @@ export class SeoService {
     const cleanUrl = this.getCleanPath(url);
     const lang = this.transloco.getActiveLang() as 'fr' | 'en';
 
-    const routeConfig = ROUTES_SEO_CONFIG[cleanUrl];
+    // A team page (`/teams/lol/<team>`) shares the tags of its game page.
+    const teamPage = cleanUrl.match(/^(\/teams\/[a-z]+)\/[^/]+$/);
+    const routeConfig = ROUTES_SEO_CONFIG[cleanUrl] ?? (teamPage ? ROUTES_SEO_CONFIG[teamPage[1]] : undefined);
     if (routeConfig && routeConfig[lang]) {
       this.updateSeo(routeConfig[lang], cleanUrl);
     }

@@ -83,7 +83,7 @@ L'hydratation est activée (`provideClientHydration`). Conséquences :
   `setInterval` dans la zone Angular empêche l'application de se stabiliser et fait
   avorter l'hydratation (cas rencontré sur `partner-card`).
 - Un composant qui injecte un script tiers a besoin de `ngSkipHydration` sur son nœud
-  hôte (cas de `ssbu`, qui intègre un tweet via le script de X).
+  hôte (cas de `shared/tweet-embed`, qui intègre un post X via le script de X).
 - Pour un contenu qui se déplie, préférer `<details>` natif à un état de composant :
   rien à réconcilier, et le texte reste dans le HTML servi (cas de `job-card`).
 - Navigateur uniquement (`window`, `document`, `localStorage`, `navigator`,
@@ -105,7 +105,8 @@ aperçus de lien Discord/X).
 Définies dans `src/app/app.routes.ts`, dupliquées sous `/en` pour l'anglais. Les chemins
 sont en anglais dans les deux langues.
 
-`/` · `/about` · `/teams/lol` · `/teams/tft` · `/teams/ssbu` · `/news` · `/partners` ·
+`/` · `/about` · `/teams/lol` · `/teams/tft` · `/teams/ssbu` (cartes des équipes, chacune
+ouvrant `/teams/<jeu>/<clé de l'équipe>` ; un seul composant, `teams/team-page`) · `/news` · `/partners` ·
 `/ambassadors` · `/shop` (+ `/shop/:slug`, `/shop/cart`, `/shop/order/:id`) · `/contact` · `/careers` (« Nous rejoindre ») · `/legal-notice` ·
 `/privacy-policy` · `/cookie-settings` (chargée à la demande)
 

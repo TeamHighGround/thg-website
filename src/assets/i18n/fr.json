@@ -123,14 +123,6 @@
     "teams": {
       "lol": {
         "title": "League Of Legends",
-        "roster": {
-          "title": "Roster",
-          "description": "Les joueurs représentants la THG en compétition"
-        },
-        "staff": {
-          "title": "Coaching Staff",
-          "description": "Une équipe encadrée par des profils expérimentés pour accompagner la progression du roster"
-        },
         "casting": {
           "title": "Casting maison toute l'année !",
           "description": " Tous les matchs sont castés en français sur twitch, avec la voix et la passion de EzzaTv."
@@ -139,14 +131,22 @@
         "follow-us": "Suivez notre parcours tout au long de l'année… Ce n’est que le début."
       },
       "tft": {
-        "title": "Teamfight Tactics",
-        "text": "Nous sommes une organisation bretonne présente aussi sur TFT.  Si toi aussi tu veux progresser sur le jeu et que tu souhaites venir représenter nos couleurs en tournoi, n'hésite pas à nous contacter"
+        "title": "Teamfight Tactics"
       },
       "ssbu": {
-        "title": "Super Smash Bros Ultimate",
-        "description": "La THG pose ses marques sur la scène Super Smash Bros Ultimate avec l'arrivée de NaetorU, figure clé de l'esport SSBU breton ! Un nouveau terrain de jeu, une même ambition : représenter la Bretagne au plus haut niveau et faire vibrer la communauté Smash à nos couleurs.",
-        "imageAlt": "NaetorU rejoint la THG sur Super Smash Bros Ultimate"
-      }
+        "title": "Super Smash Bros Ultimate"
+      },
+      "roster": {
+        "title": "Roster",
+        "description": "Les joueurs représentants la THG en compétition"
+      },
+      "staff": {
+        "title": "Coaching Staff",
+        "description": "Une équipe encadrée par des profils expérimentés pour accompagner la progression du roster"
+      },
+      "empty": "Nous sommes une organisation bretonne présente aussi sur {{game}}. Si toi aussi tu veux progresser sur le jeu et que tu souhaites venir représenter nos couleurs en tournoi, n'hésite pas à nous contacter",
+      "back": "Toutes les équipes",
+      "notFound": "Cette équipe n'existe pas ou n'est plus en ligne."
     },
     "ambassadors": {
       "title": "Nos ambassadeurs",
