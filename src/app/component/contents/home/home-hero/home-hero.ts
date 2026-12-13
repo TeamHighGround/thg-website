@@ -1,5 +1,5 @@
 import {
-  ChangeDetectionStrategy, Component, ElementRef, afterNextRender, computed, effect, inject, signal, viewChild
+  ChangeDetectionStrategy, Component, DestroyRef, ElementRef, afterNextRender, computed, effect, inject, signal, viewChild
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
@@ -27,6 +27,8 @@ const ANIMATED_IMAGE = 'assets/image/home/jersey-loop.avif';
   styleUrl: './home-hero.scss'
 })
 export class HomeHero {
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly video = viewChild<ElementRef<HTMLVideoElement>>('video');
 
   readonly still = signal(STILL);
@@ -45,6 +47,7 @@ export class HomeHero {
   constructor() {
     // Browser only, once hydrated. Visitors who asked for less motion keep the still.
     afterNextRender(() => {
+      this.freezeHeights();
       this.animate.set(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     });
 
@@ -66,6 +69,32 @@ export class HomeHero {
     if (this.playing()) return;
     if (this.isTransparent(video)) this.playing.set(true);
     else this.useFallback();
+  }
+
+  /**
+   * Phone browsers shrink their bars on scroll, which changes every viewport unit and would
+   * move the page: the heights found on arrival are kept, until the phone is turned.
+   */
+  private freezeHeights(): void {
+    if (!window.matchMedia('(pointer: coarse)').matches) return;
+
+    const { style } = this.host.nativeElement;
+    let width = 0;
+    const measure = () => {
+      if (window.innerWidth === width) return;
+      width = window.innerWidth;
+
+      // 100vh is the height without the bars, which no property of `window` gives.
+      const ruler = document.createElement('div');
+      ruler.style.cssText = 'position:absolute;visibility:hidden;width:0;height:100vh';
+      document.body.append(ruler);
+      style.setProperty('--frozen-full-height', `${ruler.offsetHeight}px`);
+      style.setProperty('--frozen-visible-height', `${window.innerHeight}px`);
+      ruler.remove();
+    };
+    measure();
+    window.addEventListener('resize', measure);
+    this.destroyRef.onDestroy(() => window.removeEventListener('resize', measure));
   }
 
   /** Same loop as an animated image, for browsers that cannot show the video. */
