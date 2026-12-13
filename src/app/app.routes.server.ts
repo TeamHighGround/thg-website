@@ -10,8 +10,8 @@ import { RenderMode, ServerRoute } from '@angular/ssr';
  * dans le panel. Prérendues, elles figeraient ces liens au moment du build — ou
  * n'en afficheraient aucun si l'API n'était pas joignable pendant le build.
  *
- * L'accueil est en `Server` parce que `home.html` inclut `<app-about>` et
- * `<app-timeline>`, qui dépendent de l'API.
+ * L'accueil est en `Server` parce que `home.html` inclut `<app-timeline>`, qui
+ * dépend de l'API.
  */
 export const serverRoutes: ServerRoute[] = [
   // ── Routes françaises (par défaut) ──────────────────────────────────────────

@@ -165,6 +165,15 @@ ouvrant `/teams/<jeu>/<clé de l'équipe>` ; un seul composant, `teams/team-page
 - Cartes : `bg-white/2.5 rounded-[10px] border border-white/8
   hover:border-thgGreen/30`. Icônes : PrimeIcons (`pi pi-…`).
 - Pas d'effet clignotant ou animé en boucle dans les pages (refusé par l'utilisateur).
+  **Seule exception, demandée par lui** : le maillot qui ondule sur l'accueil (`home/home-hero`).
+  Le HTML servi contient l'image fixe ; le navigateur la remplace par la vidéo transparente
+  (`assets/video/jersey.webm`), ou par une image animée (`jersey-loop.avif`) quand il ne gère
+  pas la transparence vidéo (Safari). Sources et scripts Blender : `../assets/Blender/`
+  (`jersey-2026-2` pour le maillot, `home-desert` pour le décor).
+- Contenu de l'accueil (image de fond, textes du bloc boutique, présentation du
+  club ; pas le maillot, qui reste fixe) : réglé dans le panel (« Accueil du site »), lu par
+  `HomeContentService`. Pas d'image de remplacement dans le code : sans image dans le
+  panel, rien ne s'affiche à sa place (demande de l'utilisateur).
 
 ## Boutique (`component/contents/shop/`)
 

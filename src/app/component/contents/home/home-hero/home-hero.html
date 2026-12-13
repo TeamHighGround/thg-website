@@ -1,0 +1,52 @@
+<section class="hero">
+
+  <!-- Decor: the backdrop, then the waving jersey, then the shade that keeps the text readable -->
+  <div class="hero__scene" aria-hidden="true">
+    @if (hero()?.background; as background) {
+      <picture>
+        @if (hero()?.backgroundMobile; as mobile) {
+          <source media="(max-aspect-ratio: 4/5)" [attr.srcset]="mobile.url"
+            [attr.width]="mobile.width" [attr.height]="mobile.height" />
+        }
+        <img class="hero__background" [src]="background.url" [attr.width]="background.width"
+          [attr.height]="background.height" alt="" fetchpriority="high" />
+      </picture>
+    }
+
+    <div class="hero__jersey">
+      <img [src]="still()" [class.is-hidden]="playing()" width="900" height="1080" alt="" />
+      @if (animate()) {
+        <video #video [class.is-hidden]="!playing()" src="assets/video/jersey.webm" width="900" height="1080"
+          [muted]="true" loop playsinline preload="auto" disablepictureinpicture tabindex="-1"
+          (playing)="onPlaying(video)" (error)="useFallback()"></video>
+      }
+    </div>
+
+    <div class="hero__shade"></div>
+  </div>
+
+  <h1 class="hero__title">
+    <span class="hero__title-line">Team</span>&ngsp;
+    <span class="hero__title-line">High</span>&ngsp;
+    <span class="hero__title-line hero__title-accent">Ground</span>
+  </h1>
+
+  @if (offer(); as content) {
+    <div class="hero__offer">
+      @if (content.offerLabel) {
+        <p class="hero__offer-label">{{ content.offerLabel }}</p>
+      }
+      <a class="hero__order" [routerLink]="shopUrl()">
+        <img class="hero__order-logo" src="assets/image/home/ermine.webp" width="63" height="108" alt="" />
+        {{ content.orderLabel }}
+        <i class="pi pi-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+  }
+
+  <button class="hero__discover" type="button" (click)="scrollToDiscover()">
+    {{ 'contents.home.discover' | transloco }}
+    <i class="pi pi-chevron-down" aria-hidden="true"></i>
+  </button>
+
+</section>

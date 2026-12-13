@@ -22,6 +22,13 @@
       "loading": "Chargement des données…",
       "error": "Ce contenu est momentanément indisponible. Merci de réessayer dans quelques instants."
     },
+    "home": {
+      "discover": "Nous découvrir",
+      "about": {
+        "teams": "Voir les équipes",
+        "join": "Nous rejoindre"
+      }
+    },
     "about": {
       "title": "Team High Ground",
       "subtitle": "L'esport breton en devenir",

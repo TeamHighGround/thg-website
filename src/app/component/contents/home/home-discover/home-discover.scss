@@ -1,0 +1,106 @@
+:host {
+  display: block;
+  --accent: #aed4ac;
+}
+
+.discover {
+  display: grid;
+  grid-template-columns: 58vw minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(2rem, 4vw, 5rem);
+  min-height: 100vh;
+  min-height: 100svh;
+  padding: clamp(6rem, 14vh, 9rem) clamp(1.25rem, 5vw, 6rem) clamp(4rem, 10vh, 7rem) 0;
+}
+
+/* Cut like the gem of the logo: a long facet, then a short one. The tip sits low enough
+   to leave the flag in the bottom right corner almost whole. */
+.discover__photo {
+  width: 100%;
+  height: auto;
+  max-width: none;
+  /* Same frame whatever the shape of the photo sent from the panel */
+  aspect-ratio: 1800 / 998;
+  object-fit: cover;
+  clip-path: polygon(0 0, 90% 0, 100% 74%, 95% 100%, 0 100%);
+}
+
+.discover__text p {
+  margin: 0 0 1rem;
+  max-width: 34rem;
+  font-size: 1.0625rem;
+  line-height: 1.65;
+  white-space: pre-line;
+  overflow-wrap: break-word;
+  color: #dfe5df;
+}
+
+.discover__title {
+  margin: 0 0 1.5rem;
+  font-size: clamp(2rem, 3.4vw, 3.25rem);
+  font-weight: 700;
+  line-height: 1.1;
+  color: #fff;
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+.discover__accent {
+  color: var(--accent);
+}
+
+.discover__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1.75rem;
+}
+
+.discover__link {
+  padding: .8rem 1.25rem;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  background: var(--accent);
+  font-weight: 700;
+  color: #0a0d0a;
+  transition: background-color .2s ease, border-color .2s ease;
+
+  &:hover {
+    border-color: #c6e4c4;
+    background: #c6e4c4;
+  }
+  &:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+}
+.discover__link--outline {
+  background: transparent;
+  color: #fff;
+
+  &:hover { background: rgba(174, 212, 172, .16); }
+}
+
+/* No photo: the text stands alone, centred */
+.discover--text-only {
+  grid-template-columns: minmax(0, 44rem);
+  justify-content: center;
+  min-height: 70vh;
+  min-height: 70svh;
+  padding-inline: clamp(1.25rem, 5vw, 6rem);
+  text-align: center;
+
+  .discover__text { padding: 0; }
+  .discover__text p { max-width: none; }
+  .discover__links { justify-content: center; }
+}
+
+@media (max-width: 1023px) {
+  .discover:not(.discover--text-only) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    min-height: 0;
+    padding: 5.5rem 0 4rem;
+  }
+  .discover__photo { clip-path: polygon(0 0, 100% 0, 100% 88%, 50% 100%, 0 88%); }
+  .discover:not(.discover--text-only) .discover__text { padding: 0 clamp(1.25rem, 5vw, 6rem); }
+}

@@ -22,6 +22,13 @@
       "loading": "Loading data…",
       "error": "This content is temporarily unavailable. Please try again shortly."
     },
+    "home": {
+      "discover": "Discover the club",
+      "about": {
+        "teams": "See the teams",
+        "join": "Join us"
+      }
+    },
     "about": {
       "title": "Team High Ground",
       "subtitle": "Breton esports in the making",

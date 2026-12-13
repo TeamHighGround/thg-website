@@ -173,6 +173,34 @@ export interface SiteSettingsResponse {
   shop: SiteShop;
 }
 
+// ── Home page ─────────────────────────────────────────────────────────────────
+
+/** First screen of the home page, edited from the panel. */
+export interface HomeHeroContent {
+  background: Media | null;
+  /** Portrait screens; `null`: `background` is cropped. */
+  backgroundMobile: Media | null;
+  /** Text and button leading to the shop, shown while it is open. */
+  offerLabel: string | null;
+  orderLabel: string;
+}
+
+/** Club presentation under the hero, edited from the panel. */
+export interface HomePresentation {
+  title: string;
+  /** End of the title, shown in green. */
+  highlight: string | null;
+  paragraphs: string[];
+  /** `null`: the text is shown without a photo. */
+  image: Media | null;
+}
+
+/** `GET /api/home` */
+export interface HomeResponse {
+  hero: HomeHeroContent;
+  presentation: HomePresentation | null;
+}
+
 // ── Recrutement (page « Nous rejoindre ») ─────────────────────────────────────
 
 /**

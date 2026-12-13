@@ -7,6 +7,7 @@ import { Observable, catchError, of, switchMap, tap, throwError } from 'rxjs';
 import { API_BASE_URL } from './api-base-url';
 import { ApiState, versApiState } from './api-state';
 import {
+  HomeResponse,
   JobsResponse,
   NewsListResponse,
   NewsPostDetail,
@@ -87,6 +88,13 @@ export class ApiService {
   getNewsPost(slug: string): Observable<ApiState<NewsPostDetail>> {
     return this.selonLangue((lang) =>
       this.recupererAvecTransfert<NewsPostDetail>(`/api/news/${encodeURIComponent(slug)}`, { lang })
+    );
+  }
+
+  /** `GET /api/home` — editable content of the home page. */
+  getHome(): Observable<ApiState<HomeResponse>> {
+    return this.selonLangue((lang) =>
+      this.recupererAvecTransfert<HomeResponse>('/api/home', { lang })
     );
   }
 
